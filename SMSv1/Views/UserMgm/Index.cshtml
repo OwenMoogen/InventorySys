@@ -1,0 +1,118 @@
+﻿@model SMSv1.ViewModels.UsersVM.UserIndexVM;
+
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "User Page";
+    ViewData["PageID"] = "UserNav";
+}
+
+<div class="page-heading">
+    <h3>Users Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @Message @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="" asp-controller="UserMgm" asp-action="Add">Add</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="TBLUsersList" class="table table-hover" style="width:100%;">
+                    <thead>
+                        <tr class="table-primary">
+                            <th width="5%">No.</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Contact</th>
+                            <th>Roles</th>
+                            <th>Branch</th>
+                            <th>Status</th>
+                            <th width="10%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.userList != null)
+                        {
+                            var i = 0;
+                            @foreach (var item in Model.userList)
+                            {
+                                i++;
+                                var Roles = string.Empty;
+                                var UserRoles = Model.userRolesList.Where(x => x.UserID == item.ID).Select(x => x.RoleID);
+                                foreach (var ur in UserRoles)
+                                {
+                                    var RoleName = Model.rolesList.Where(x => x.ID == ur).First().Name;
+                                    Roles = Roles + RoleName + ",";
+                                };
+                                Roles = Roles.Remove(Roles.Length - 1, 1);
+                                var Branch = (Model.branchSelectListItem.Any(x => x.Value == item.BranchUUID)) ? Model.branchSelectListItem.Where(x => x.Value == item.BranchUUID).Select(y => y.Text).FirstOrDefault() : "N/A";
+
+                                var FullName = item.FullName.Length > 25 ? item.FullName.Substring(0, 25) : item.FullName;
+                                var Username = item.Username.Length > 25 ? item.Username.Substring(0, 25) : item.Username;
+                                var Email = item.Email.Length > 25 ? item.Email.Substring(0, 25) : item.Email;
+
+                                <tr>
+                                    <td>@i</td>
+                                    <td>@FullName</td>
+                                    <td>@Username</td>
+                                    <td>@Email</td>
+                                    <td>@item.PhoneNumber</td>
+                                    <td>@Roles</td>
+                                    <td>@Branch</td>
+                                    <td>@item.StatusID.ToString()</td>
+                                    <td>
+                                        <a class="btn btn-primary" asp-controller="UserMgm" asp-action="Edit" asp-route-id="@item.ID"><i class="bi bi-pencil"></i></a>
+                                        @if (item.EmailConfirmed == false)
+                                        {
+                                            <a class="btn btn-primary" asp-controller="UserMgm" asp-action="ResendActivation" asp-route-UserID="@item.ID"><i class="bi bi-mailbox"></i></a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLUsersList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+        });
+
+    </script>
+
+}

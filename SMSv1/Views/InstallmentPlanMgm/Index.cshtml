@@ -1,0 +1,146 @@
+﻿@using SMSv1.Enums
+@model SMSv1.Models.InstallmentPlanResponse;
+@{
+    ViewData["Title"] = "InstallmentPlan";
+    ViewData["PageID"] = "InstallmentPlanNav";
+}
+
+<div class="page-heading">
+    <h3>Installment Plan Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="" asp-controller="InstallmentPlanMgm" asp-action="Add">Add</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="TBLInstallmentPlanList" class="table table-hover" style="width:100%;">
+                    <thead>
+                        <tr class="table-primary">
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Terms</th>
+                            <th>Status</th>
+                            <th width="10%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.installmentList.Any())
+                        {
+                            foreach (var item in Model.installmentList)
+                            {
+                                string badge = "";
+                                switch (item.status)
+                                {
+                                    case (int)BranchStatusEnum.Active:
+                                        badge = "bg-success";
+                                        break;
+                                    case (int)BranchStatusEnum.Inactive:
+                                        badge = "bg-danger";
+                                        break;
+                                    default:
+                                        badge = "bg-danger";
+                                        break;
+                                }
+
+                                <tr>
+                                    <td>@item.code</td>
+                                    <td>@item.name</td>
+                                    <td>@item.term</td>
+                                    <td>
+                                        <span class="badge @badge">@item.statusName</span>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-primary" asp-controller="InstallmentPlanMgm" asp-action="Edit" asp-route-InstallmentPlanGUID="@item.generatedUUID"><i class="bi bi-pencil"></i></a>
+                                        <a class="btn btn-danger" onclick="deleteInstallmentPlan('@item.generatedUUID','@item.code')" style="display: none;"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+<div class="modal fade text-left w-100" id="DeleteStockModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Delete Installment Plan</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col text-center">
+                        <p>Are you sure that you would like to <b>Delete <span id="InstallmentPlanCodePlaceholder"></span></b> ?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="deleteButton">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLInstallmentPlanList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+        });
+
+        function deleteInstallmentPlan(generatedUUID, code) {
+            $("#InstallmentPlanCodePlaceholder").text(code);
+            $("#DeleteStockModal").modal('show');
+
+            $("#deleteButton").on("click", function () {
+                $.ajax({
+                    url: '/InstallmentPlanMgm/Delete',
+                    type: 'POST',
+                    data: { generatedUUID: generatedUUID },
+                    success: function (result) {
+                        $("#DeleteStockModal").modal('hide');
+                    },
+                    error: function (error) {
+
+                    }
+                });
+            });
+        };
+
+        
+    </script>
+
+}

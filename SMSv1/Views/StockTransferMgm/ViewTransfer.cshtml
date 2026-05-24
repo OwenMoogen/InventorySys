@@ -1,0 +1,116 @@
+﻿@using SMSv1.Constant
+@using SMSv1.Enums
+@using SMSv1.Models;
+@using Microsoft.AspNetCore.Identity;
+@using SMSv1.Areas.Identity.Data;
+
+@{
+    ViewData["Title"] = "View Stock Transfer";
+    ViewData["PageID"] = "StockTransferNav";
+}
+@model StockTransfer
+@inject SignInManager<ApplicationUser> SgnInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="card">
+    <div class="card-header">
+        <div class="flex-box">
+            <h4>Stock Transfer Details</h4>
+            <a class="btn btn-primary" asp-controller="StockTransferMgm" asp-action="Index">Back</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="form-body">
+            <div class="row">
+                <div class="col-6">
+                    <div class="form-group">
+                        <label class="form-label mt-4">Staff Code</label>
+                        <input class="form-control" value="@Model.staffCode" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label mt-4">Staff Name</label>
+                        <input class="form-control" value="@Model.staffName" disabled>
+                    </div>
+                    @* <div class="form-group">
+                        <label class="form-label mt-4">Branch From</label>
+                        <input class="form-control" value="@Model.branchFromName" disabled>
+                    </div> *@
+                </div>
+                <div class="col-6">
+                   @*  <div class="form-group">
+                        <label class="form-label mt-4">Branch To</label>
+                        <input class="form-control" value="@Model.branchToName" disabled>
+                    </div> *@
+                    <div class="form-group">
+                        <label class="form-label mt-4">Transfer Date</label>
+                        <input class="form-control" value="@Model.transferDateDisplay" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5>Stocks to be Transferred</h5>
+            @if (Model.stockList != null && Model.stockList.Any())
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Stock Code</th>
+                            <th>Stock Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.stockList.Count; i++)
+                        {
+                            var parts = Model.stockList[i].stockNameDisplay?.Split(" - ");
+                            var stockCode = parts != null && parts.Length > 0 ? parts[0] : "";
+                            var stockName = parts != null && parts.Length > 1 ? parts[1] : "";
+
+                            <tr>
+                                <td>@stockCode</td>
+                                <td>@stockName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p>No stock items found.</p>
+            }
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            @{
+                if ((User.IsInRole(RoleConstant.Developer) || User.IsInRole(RoleConstant.Admin)) && Model.status == (int)StockTransferStatusEnum.Pending)
+                {
+                    <form method="post" asp-action="ConfirmTransfer">
+                        <input type="hidden" name="generatedUUID" value="@Model.generatedUUID">
+                        <input type="hidden" name="staffUUID" value="@Model.staffUUID" />
+                        <button type="submit" class="btn btn-success">Confirm</button>
+                    </form>
+                
+                    <form method="post" asp-action="CancelTransfer">
+                        <input type="hidden" name="generatedUUID" value="@Model.generatedUUID">
+                        <input type="hidden" name="staffUUID" value="@Model.staffUUID" />
+                        <button type="submit" class="btn btn-danger">Cancel</button>
+                    </form>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+        });
+
+    </script>
+
+}

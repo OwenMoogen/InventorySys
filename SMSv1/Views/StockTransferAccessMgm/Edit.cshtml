@@ -1,0 +1,91 @@
+﻿@using SMSv1.Constant
+@using SMSv1.Models;
+@using Microsoft.AspNetCore.Identity;
+@using SMSv1.Areas.Identity.Data;
+
+@inject SignInManager<ApplicationUser> SgnInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+
+@{
+    ViewData["Title"] = "Edit Staff Stock Transfer Access";
+    ViewData["PageID"] = "StockTransferAccessNav";
+}
+@model StockTransferAccess
+
+<div class="page-heading">
+    <h3>Stock Transfer Access Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4 class="card-title">Edit Staff Stock Transfer Access</h4>
+                    <a class="btn btn-primary" asp-area="StockTransferAccessMgm" asp-controller="StockTransferAccessMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-action="Edit" asp-controller="StockTransferAccessMgm">
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Staff Code</label>
+                                <input type="text" class="form-control" asp-for="@Model.staffCode" disabled>
+                                <span asp-validation-for="@Model.staffCode" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Staff Name</label>
+                                <input type="text" class="form-control" asp-for="@Model.staffName" disabled>
+                                <span asp-validation-for="@Model.staffName" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">OTP</label>
+                                <input type="text" class="form-control" asp-for="@Model.passcode" disabled>
+                                <span asp-validation-for="@Model.passcode" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Start Date</label>
+                                <input type="text" class="form-control" asp-for="@Model.startDateDisplay" disabled>
+                                <span asp-validation-for="@Model.startDateDisplay" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Expiry Date</label>
+                                <input type="text" class="form-control" placeholder="Pick Expiry Date" asp-for="@Model.expiryDateDisplay" disabled>
+                                <span asp-validation-for="@Model.expiryDateDisplay" class="text-danger"></span>
+                            </div>
+
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure?')">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+            $("#startDateDisplay").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<"
+            });
+        });
+
+    </script>
+
+}

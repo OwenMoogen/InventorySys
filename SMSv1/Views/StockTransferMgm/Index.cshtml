@@ -1,0 +1,199 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@using SMSv1.Areas.Identity.Data;
+@using SMSv1.Constant;
+@using SMSv1.Enums
+@using SMSv1.Models;
+@{
+    ViewData["Title"] = "Stock Transfer";
+    ViewData["PageID"] = "StockTransferNav";
+}
+
+@model List<StockTransferItemList>
+@inject SignInManager<ApplicationUser> SgnInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<div id="pageContent" style="display: none;">
+    <div class="page-heading">
+        <h3>Stock Transfer Management</h3>
+        <hr />
+    </div>
+    <div class="page-content">
+        <section class="row">
+            <div class="card">
+                @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+                {
+                    <div class="alert @AlertType @AlertType alert-dismissible show fade mt-3">
+                        @Message
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                <div class="card-header">
+                    <div class="flex-box-2">
+                        <a class="btn btn-primary" asp-area="StockTransferMgm" asp-controller="StockTransferMgm" asp-action="AddStep1">Add</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table id="TBLStockTransferList" class="table table-hover" style="width:100%;">
+                        <thead>
+                            <tr class="table-primary">
+                                <th width="5%">No.</th>
+                                <th>Created By</th>
+                                <th>Staff Code</th>
+                                <th>Branch From</th>
+                                <th>Branch To</th>
+                                <th>Transfer Date</th>
+                                <th>Status</th>
+                                <th width="10%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                var count = 1;
+                                foreach (var item in Model)
+                                {
+                                    var branchFromName = item.branchFromName;
+                                    var branchToName = item.branchToName;
+
+                                    string badge = "";
+                                    switch (item.status)
+                                    {
+                                        case (int)StockTransferStatusEnum.Pending:
+                                            badge = "bg-warning";
+                                            break;
+                                        case (int)StockTransferStatusEnum.Confirmed:
+                                            badge = "bg-success";
+                                            break;
+                                        case (int)StockTransferStatusEnum.Cancelled:
+                                            badge = "bg-danger";
+                                            break;
+                                        default:
+                                            badge = "bg-danger";
+                                            break;
+                                    }
+
+                                    <tr>
+                                        <td>@count</td>
+                                        <td>@item.createdBy</td>
+                                        <td>@item.staffCode</td>
+                                        <td>@branchFromName</td>
+                                        <td>@branchToName</td>
+                                        <td>@item.transferDateDisplay</td>
+                                        <td>
+                                            <span class="badge @badge">@item.statusDisplay</span>
+                                        <td>
+                                            <a class="btn btn-primary" asp-controller="StockTransferMgm" asp-action="ViewTransfer" asp-route-stockTransferGUID="@item.generatedUUID">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    count++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<div class="modal fade w-100" id="otpLoginModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="lblOtpLoginModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="lblOtpLoginModal">OTP Login</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="otpLoginForm">
+                    <div class="row">
+                        <div class="form-group">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="otp" class="form-label">OTP</label>
+                            <input type="text" class="form-control" id="otp" required />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="otpSubmit">Submit</button>
+                <button type="button" class="btn btn-secondary" id="otpCancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        var notOutletUser = @((!User.IsInRole(RoleConstant.Outlet)).ToString().ToLower());
+
+        $(document).ready(function () {
+            var isSkipOTP = notOutletUser;
+            if (isSkipOTP) {
+                //$("#otpLoginModal").hide();
+                //$("#otpLoginModal").modal('hide');
+                //console.log('test');
+                $("#pageContent").fadeIn();
+            } else {
+                //$("#otpLoginModal").show();
+                $("#otpLoginModal").modal('show');
+                $("#pageContent").hide();
+            }
+
+            var table = $('#TBLStockTransferList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+
+            $("#otpSubmit").on("click", function () {
+                var username = $("#username").val();
+                var otp = $("#otp").val();
+
+                if (username && otp) {
+                    $.ajax({
+                        type: "POST",
+                        url: "/StockTransferMgm/VerifyOtp",
+                        data: { username: username, otp: otp },
+                        success: function (response) {
+                            if (response.isValid) {
+                                $("#otpLoginModal").modal('hide');
+                                $("#pageContent").fadeIn();
+                            } else {
+                                alert("Invalid OTP. Please try again.");
+                            }
+                        },
+                        error: function () {
+                            alert("An error occurred. Please try again later.");
+                        }
+                    });
+                } else {
+                    alert("Please fill in both fields.");
+                }
+            });
+
+            $("#otpCancel").on("click", function () {
+                window.location.href = "/Home/Index";
+            });
+        });
+
+    </script>
+
+}

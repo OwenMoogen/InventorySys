@@ -1,0 +1,340 @@
+﻿@model SMSv1.ViewModels.GetAllCheckerVM;
+
+@{
+    ViewData["Title"] = "Checker Management";
+    ViewData["PageID"] = "CheckerNav";
+}
+
+<div class="page-heading">
+    <h3>Checker Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary form-label mt-4" onclick="AddChecker()" id="AddChecker">Add</a>
+                    @* <a class="btn btn-primary" asp-area="" asp-controller="CheckerMgm" asp-action="AddCheker">Add</a> *@
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="PendingChecker-tab" data-bs-toggle="tab" href="#PendingChecker" role="tab" aria-controls="PendingChecker" aria-selected="true"><span class="badge bg-info">Pending</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="CompleteChecker-tab" data-bs-toggle="tab" href="#CompleteChecker" role="tab" aria-controls="CompleteChecker" aria-selected="true"><span class="badge bg-success">Completed</span></a>
+                    </li>
+                </ul>
+                <br />
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade active show" id="PendingChecker" role="tabpanel" aria-labelledby="PendingChecker-tab">
+                        <div class="row">
+                            <table id="TBLPendingCheckerList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th width="5%">No</th>
+                                        <th>Date Created</th>
+                                        <th>Date Completed</th>
+                                        <th>Branch</th>
+                                        <th>Status</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.stockCheckTempList != null && Model.stockCheckTempList.Any())
+                                    {
+                                        int i = 0;
+                                        foreach (var item in Model.stockCheckTempList)
+                                        {
+                                            i++;
+                                            var dateCreated = item.createdDate.ToString("yyyy-MM-dd");
+                                            var dateCompleted = item.modifiedDate?.ToString("yyyy-MM-dd");
+                                            var branchName = item.branch?.branchName ?? string.Empty;
+                                            var status = "Pending";
+
+                                            switch (item.status)
+                                            {
+                                                case "P": status = "Pending"; break;
+                                                case "C": status = "Completed"; break;
+                                            }
+
+                                            <tr>
+                                                <td>@i</td>
+                                                <td>@dateCreated</td>
+                                                <td>@dateCompleted</td>
+                                                <td>@branchName</td>
+                                                <td>@status</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="CheckerMgm" asp-action="UpdateChecker" asp-route-batchNo="@item.batchNo"><i class="bi bi-pencil"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="CompleteChecker" role="tabpanel" aria-labelledby="CompleteChecker-tab">
+                        <div class="row">
+                            <table id="TBLCompleteCheckerList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th width="5%">No</th>
+                                        <th>Date Created</th>
+                                        @* <th>Date Completed</th> *@
+                                        <th>Branch</th>
+                                        <th>Total Qty</th>
+                                        <th>Matches Qty</th>
+                                        <th>Missed Qty</th>
+                                        <th>Status</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.completedBatch != null && Model.completedBatch.Any())
+                                    {
+                                        int i = 0;
+                                        foreach (var item in Model.completedBatch)
+                                        {
+                                            i++;
+                                            var dateCreated = item.createdDate.ToString("yyyy-MM-dd");
+                                            //var dateCompleted = item.modifiedDate?.ToString("yyyy-MM-dd");
+                                            var branchName = item.branch?.branchName ?? string.Empty;
+                                            var status = "Completed";
+
+                                            <tr>
+                                                <td>@i</td>
+                                                <td>@dateCreated</td>
+                                                @* <td>@dateCompleted</td> *@
+                                                <td>@branchName</td>
+                                                <th>@item.totalCount</th>
+                                                <th>@item.matchCount</th>
+                                                <th>@item.mismatchCount</th>
+                                                <td>@status</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="CheckerMgm" asp-action="UpdateChecker" asp-route-batchNo="@item.batchNo"><i class="bi bi-pencil"></i></a>
+                                                    <a class="btn btn-primary" asp-controller="CheckerMgm" asp-action="ViewChecker" asp-route-batchNo="@item.batchNo"><i class="bi bi-eye"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade text-left w-100" id="AddCheckerModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Start New Stock Scan</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <form class="form form-vertical" method="post" asp-action="Add" id="AddCheckerForm">
+                        <input type="hidden" id="staffList" name="staffList">
+                        <div class="form-body">
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="flex-box">
+                                        <label class="form-label mt-4">Staff Checker</label>
+                                        <a class="btn btn-primary form-label mt-4" onclick="AddStaff()" id="AddStaff">Add Staff</a>
+                                    </div>
+                                    <table id="TBLStaff" class="table table-hover" style="width:100%;">
+                                        <thead>
+                                            <tr class="table-primary">
+                                                <th width="35%">Code</th>
+                                                <th>Name</th>
+                                                <th width="10%" style="align-items:end;">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                    <span id="staffListError" class="text-danger" style="display: none;">Staff list is required.</span>
+                                </div>
+                                <br />
+                            </div>
+                            <div class="text-end">
+                                <button type="button" class="btn btn-danger" onclick="CancelChecker()" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary" onclick="ConfirmAddChecker()">Submit</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade text-left w-100" id="AddStaffModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-l" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Add Staff</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="form-group">
+                        <label class="form-label mt-4">Staff Code</label>
+                        <input class="form-control" aria-required="true" placeholder="Enter Staff Code" id="inputStaffCode">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal" id="btnAddStaffModalCancel">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="ConfirmAddStaff()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        var staffList = [];
+
+        $(document).ready(function () {
+
+            var table = $('#TBLPendingCheckerList').DataTable(
+                {
+                    autowidth: false,
+                    columns: [{ width: '10%' }, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+
+            var table2 = $('#TBLCompleteCheckerList').DataTable(
+                {
+                    autowidth: false,
+                    columns: [{ width: '10%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table2.searchBuilder.container().prependTo(table2.table().container());
+
+            document.addEventListener('hide.bs.modal', function (event) {
+                if (document.activeElement) {
+                    document.activeElement.blur();
+                }
+            });
+        });
+
+        function AddChecker() {
+            $("#AddCheckerModal").modal('show');
+        };
+
+        function AddStaff() {
+            $("#AddStaffModal").modal('show');
+        };
+
+        function ConfirmAddStaff() {
+            // When user input a staff code
+            let staffCode = $('#inputStaffCode').val();
+
+            // Need to call Ajax to validate if staff code exist
+            $.ajax({
+                url: '/CheckerMgm/VerifyStaff',
+                type: 'POST',
+                data: { staffCode: staffCode },
+                success: function (result) {
+                    if (result.responseCode == 'SUCCESS') {
+                        let selectedStaff = result.staffCode
+                        let selectedStaffName = result.staffName;
+
+                        // Add selected stock and amount to table
+                        $('#TBLStaff tbody').append('<tr id=' + "'tr" + selectedStaff + "'" + '><td>' + selectedStaff + '</td><td>' + selectedStaffName + '</td>' +
+                            '<td>' +
+                            '<a class="btn btn-primary" onclick="DeleteStaff(' + "'" + selectedStaff + "'" + ')" id="DeleteStaff"><i class="bi bi-trash"></i></a >' +
+                            '</td>' +
+                            '</tr>');
+
+                        // Add selected stock to list
+                        staffList.push(selectedStaff);
+                        $('#staffList').val(JSON.stringify(staffList));
+
+                        if (staffList.length == 1) {
+                            document.getElementById("staffListError").style.display = "none";
+                        }
+                    }
+                    else{
+                        alert("Invalid Staff Code");
+                    }
+
+                    // Reset Value
+                    $("#inputStaffCode").val("");
+
+                    $("#AddStaffModal").modal('hide');
+                },
+                error: function (error) {
+                    alert("Something went wrong");
+                }
+            });
+        }
+
+        function DeleteStaff(staffCode) {
+            // Delete from List
+            staffList.splice(staffList.findIndex(item => item === staffCode), 1);
+            $('#staffList').val(JSON.stringify(staffList));
+
+            // Remove TR Rows
+            $('#tr' + staffCode).remove();
+        }
+
+        function CancelChecker() {
+            $('#TBLStaff tbody').empty(); // Clears all rows inside <tbody>
+            staffList = [];
+        }
+
+        function ConfirmAddChecker(){
+            const staffListInput = document.getElementById("staffList");
+            const staffListError = document.getElementById("staffListError");
+            console.log("running default");
+            // Example: assuming staffList is a comma-separated string of IDs
+            if (!staffListInput.value || staffListInput.value.trim() === "" || staffListInput.value.trim() == "[]") {
+                console.log("running");
+                staffListError.style.display = "inline";
+                return false; // Prevent form submission
+            } else {
+                console.log("running 2");
+                staffListError.style.display = "none";
+                return true; // Allow form submission
+            }
+        }
+    </script>
+
+}

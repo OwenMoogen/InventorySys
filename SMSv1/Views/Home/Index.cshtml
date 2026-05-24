@@ -1,0 +1,238 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@using SMSv1.Areas.Identity.Data;
+@using SMSv1.Constant;
+@using SMSv1.Enums
+@using SMSv1.Models;
+@{
+    ViewData["Title"] = "Home Page";
+    ViewData["PageID"] = "dashboardNav";
+}
+
+@inject SignInManager<ApplicationUser> SgnInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@model Dashboard
+@section HeaderScripts {
+    <link rel="stylesheet" href="~/assets/extensions/@("@icon")/dripicons/dripicons.css">
+    <link rel="stylesheet" href="~/assets/css/pages/dripicons.css">
+}
+
+<div class="page-heading">
+    <h3>Dashboard</h3>
+    <hr />
+</div>
+<div class="page-content">
+    @if (User.IsInRole(RoleConstant.Developer) || User.IsInRole(RoleConstant.Admin))
+    {
+        <form method="get" asp-action="Index" asp-controller="Home">
+            <section class="row">
+                <div class="col-12 col-lg-12 col-md-12" style="padding-right:36px;">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold TaskBodyCard" style="height:140px;">
+                            <h4>Filter</h4>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td>Date From:</td>
+                                        <td>
+                                            <input type="text" class="form-control" id="DateFrom" name="filterDateDisplay" value="@Model.filterDateDisplay">
+                                        </td>
+                                        <td>
+                                            <button type="submit" class="btn btn-primary" id="FilterIndividualPerformance">Submit</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </form>
+        <section class="row">
+            <div class="row">
+                <div class="col-6 col-lg-2 col-md-6">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold text-center TaskBodyCard" style="height:200px;">
+                            <div class="row">
+                                <div class="icon dripicons dripicons-store" style="color:#398ff7!important; font-size:20px;"></div><br />
+                                <hr />
+                                <h3 class="font-extrabold text-center">@Model.data.First().totalStockAvailable</h3>
+                                <h6 class=" text-muted text-center">Stock</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2 col-md-6">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold text-center TaskBodyCard" style="height:200px;">
+                            <div class="row">
+                                <div class="icon dripicons dripicons-wallet" style="color:#398ff7!important; font-size:20px;"></div>
+                                <br />
+                                <hr />
+                                <h3 class="font-extrabold text-center">@Model.data.First().totalStockSoldPreviousDay</h3>
+                                <h6 class=" text-muted text-center">Stock Sold <br /> (@Model.filterDateDisplayPreviousDay)</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2 col-md-6">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold text-center TaskBodyCard" style="height:200px;">
+                            <div class="row">
+                                <div class="icon dripicons dripicons-plus" style="color:#398ff7!important; font-size:20px;"></div>
+                                <br />
+                                <hr />
+                                <h3 class="font-extrabold text-center">@Model.data.First().totalStockAddedPreviousDay</h3>
+                                <h6 class=" text-muted text-center">Stock Added <br /> (@Model.filterDateDisplayPreviousDay)</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2 col-md-6">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold text-center TaskBodyCard" style="height:200px;">
+                            <div class="row">
+                                <div class="icon dripicons dripicons-exit" style="color:#398ff7!important; font-size:20px;"></div>
+                                <br />
+                                <hr />
+                                <h3 class="font-extrabold text-center">@Model.data.First().totalStockTransferredPreviousDay</h3>
+                                <h6 class=" text-muted text-center">Stock Transferred <br /> (@Model.filterDateDisplayPreviousDay)</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2 col-md-6">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold text-center TaskBodyCard" style="height:200px;">
+                            <div class="row">
+                                <div class="icon dripicons dripicons-card" style="color:#398ff7!important; font-size:20px;"></div>
+                                <br />
+                                <hr />
+                                <h3 class="font-extrabold text-center">$@Model.data.First().totalCashBillPreviousDay</h3>
+                                <h6 class=" text-muted text-center">Cash Bill <br /> (@Model.filterDateDisplayPreviousDay)</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2 col-md-6">
+                    <div class="card border-primary shadow">
+                        <div class="card-body px-4 py-4-5 fw-semibold text-center TaskBodyCard" style="height:200px;">
+                            <div class="row">
+                                <div class="icon dripicons dripicons-suitcase" style="color:#398ff7!important; font-size:20px;"></div>
+                                <br />
+                                <hr />
+                                <h3 class="font-extrabold text-center">$@Model.data.First().totalBookingBillPreviousDay</h3>
+                                <h6 class=" text-muted text-center">Booking <br /> (@Model.filterDateDisplayPreviousDay)</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @*Agent Performance Listing*@
+            <div class="row">
+                <div class="col-12 col-lg-6">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card border-primary mb-4 shadow">
+                                <div class="card-header fw-semibold">
+                                    Cash Bill
+                                </div>
+                                <div class="card-body">
+                                    <table id="TBLOverallList" class="table table-hover" style="width:100%;">
+                                        <thead>
+                                            <tr class="table-primary">
+                                                <th>Name</th>
+                                                <th>Staff 1</th>
+                                                <th>Staff 2</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.cashBillList)
+                                            {
+                                                <tr>
+                                                    <td>@item.staffCode</td>
+                                                    <td>@item.staff1</td>
+                                                    <td>@item.staff2</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card border-primary mb-4 shadow">
+                                <div class="card-header fw-semibold">Booking</div>
+                                <div class="card-body">
+                                    <table id="TBLInvidivualList" class="table table-hover" style="width:100%;">
+                                        <thead>
+                                            <tr class="table-primary">
+                                                <th>Name</th>
+                                                <th>Staff</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.bookingList)
+                                            {
+                                                <tr>
+                                                    <td>@item.staffCode</td>
+                                                    <td>@item.staff1</td>
+                                                </tr>
+                                            }
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    }
+    else
+    {
+        <section class="row">
+			<img src="~/img/logo2.png" />
+        </section>
+    }
+</div>
+
+@section Scripts {
+
+    <script>
+        var CustomChoices;
+
+        $(document).ready(function () {
+            var table = $('#TBLOverallList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [[1, 'desc']]
+                }
+            );
+
+            var table2 = $('#TBLInvidivualList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [[1, 'desc']],
+                }
+            );
+
+            $("#DateFrom").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<"
+            });
+        });
+    </script>
+
+}
+

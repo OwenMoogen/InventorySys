@@ -1,0 +1,44 @@
+﻿using SMSv1.Models;
+using System.ComponentModel.DataAnnotations;
+
+namespace SMSv1.ViewModels
+{
+    public class AddCampaign: APIResponse
+    {
+        [Display(Name = "Campaign Code")]
+        [Required(ErrorMessage = "Campaign Code is required.")]
+        public string CampaignID { get; set; }
+
+        [Display(Name = "Campaign Name")]
+        [Required(ErrorMessage = "Campaign Name is required.")]
+        public string CampaignName { get; set; }
+
+        [Display(Name = "BND Rate")]
+        [Required(ErrorMessage = "BND Rate is required.")]
+        [Range(1, 9999999999999999.99)]
+        public decimal Amount { get; set; }
+
+        [Display(Name = "MTGold Point")]
+        [Required(ErrorMessage = "MTGold Point is required.")]
+        [Range(1, int.MaxValue)]
+        public decimal MTPoint { get; set; }
+
+        [Display(Name = "Campaign Start Date")]
+        [Required(ErrorMessage = "Campaign Start Date is required.")]
+        public string CampaignStartDate { get; set; }
+
+        [Display(Name = "Campaign End Date")]
+        public string? CampaignEndDate { get; set; }
+
+        public string? Remarks { get; set; }
+
+        [Required(ErrorMessage = "Status is required.")]
+        public int Status { get; set; }
+
+        [Required(ErrorMessage = "Is Default is required.")]
+        public bool IsDefault { get; set; }
+
+        public string? CreatedBy { get; set; }
+
+    }
+}

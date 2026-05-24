@@ -1,0 +1,224 @@
+﻿@model SMSv1.Models.User.AddUser;
+
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Add User";
+    ViewData["PageID"] = "UserNav";
+}
+
+<div class="page-heading">
+    <h3>Users Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Add New User</h4>
+                    <a class="btn btn-primary" asp-area="" asp-controller="UserMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form id="AddUserForm" class="form form-vertical" method="post" asp-controller="UserMgm" asp-action="PostAdd">
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label asp-for="@Model.FullName" class="form-label mt-4"></label>
+                                    <input asp-for="@Model.FullName" class="form-control" aria-required="true" placeholder="Enter User Full Name">
+                                    <span asp-validation-for="@Model.FullName" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="@Model.Username" class="form-label mt-4"></label>
+                                    <input asp-for="@Model.Username" type="text" class="form-control" aria-required="true" placeholder="Enter Username">
+                                    <span asp-validation-for="@Model.Username" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="@Model.Email" class="form-label mt-4"></label>
+                                    <input asp-for="@Model.Email" type="email" class="form-control" aria-required="true" placeholder="Enter User Email">
+                                    <span asp-validation-for="@Model.Email" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="@Model.PhoneNumber" class="form-label mt-4">Contact</label>
+                                    <input asp-for="@Model.PhoneNumber" type="text" class="form-control" placeholder="Enter Contact Number">
+                                    <span asp-validation-for="@Model.PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div>
+                                    <label asp-for="@Model.SelectedBranch" class="form-label mt-4">Branch</label>
+                                    <select class="form-control" asp-for="@Model.SelectedBranch" asp-items="@Model.BranchSelectListItem">
+                                        <option value="">Select Branch</option>
+                                    </select>
+                                    <span asp-validation-for="@Model.SelectedBranch" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="@Model.SelectedRoles" class="form-label mt-4">Roles:</label>
+                                    <ul class="list-group">
+                                        @for (int i = 0; i < Model.UserRolesSelectListItem.Count(); i++)
+                                        {
+                                            var RoleClass = "RoleSelection";
+                                            <li class="list-group-item">
+                                                <input class="@RoleClass form-check-input me-1" id="@Model.UserRolesSelectListItem[i].Value" checked="@Model.UserRolesSelectListItem[i].Selected" type="checkbox" value="" aria-label="...">
+                                                @Model.UserRolesSelectListItem[i].Text
+                                            </li>
+                                        }
+                                    </ul>
+                                    <input type="hidden" class="form-control" asp-for="@Model.SelectedRoles" />
+                                    <span asp-validation-for="@Model.SelectedRoles" class="text-danger"></span>
+                                </div>
+                            </div>
+                            
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="CheckRolesBeforePost();">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+@* <div class="modal fade text-left w-100" id="AddStaffItemModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Add Stock Item</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="form-group">
+                        <label class="form-label mt-4">Staff</label>
+                        <ul class="list-group">
+                            @for (int i = 0; i < Model.StaffSelectListItem.Count(); i++)
+                            {
+                                var RoleClass = "StaffCodeSelection";
+                                <li class="list-group-item">
+                                    <input class="@RoleClass form-check-input me-1" id="@Model.StaffSelectListItem[i].Value" checked="@Model.StaffSelectListItem[i].Selected" type="checkbox" value="@Model.StaffSelectListItem[i].Text" aria-label="...">
+                                    @Model.StaffSelectListItem[i].Text
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" onclick="AddStaff()">Add</button>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $.validator.setDefaults({
+            ignore: [],
+            // other default options
+        });
+
+        $(document).ready(function () {
+            $(function () {
+                $('.RoleSelection').change(function (e) {
+
+                    if ($(e.target).is(":checked")) {
+                        $("#SelectedRoles").val($("#SelectedRoles").val() + ',' + $(e.target).attr('id'));
+                    }
+                    else {
+                        var RoleSelectionClass = $(".RoleSelection");
+
+                        var SelectedRoles = $("#SelectedRoles");
+                        var data = "";
+
+                        for (var i = 0; i < RoleSelectionClass.length; i++) {
+                            if (RoleSelectionClass[i].checked == true) {
+                                data = data + RoleSelectionClass[i].id + ',';
+                            }
+                        };
+
+                        SelectedRoles.val(data);
+                    }
+
+                    $('#SelectedRoles').valid();
+                });
+            });
+        });
+
+        function CheckRolesBeforePost() {
+
+            var RoleSelectionClass = $(".RoleSelection");
+
+            var SelectedRoles = $("#SelectedRoles");
+            var data = "";
+
+            for (var i = 0; i < RoleSelectionClass.length; i++) {
+                if (RoleSelectionClass[i].checked == true) {
+                    data = data + RoleSelectionClass[i].id + ',';
+                }
+            };
+
+            SelectedRoles.val(data);
+
+            var approval = confirm('Are you sure?');
+
+            if (approval == true) {
+                return true;
+            }
+            else {
+                event.preventDefault();
+                return false;
+            }
+        }
+
+        function AddStaffModal() {
+            $("#AddStaffItemModal").modal('show');
+        };
+
+        function AddStaff() {
+            UpdateStaffSelection();
+            $("#AddStaffItemModal").modal('hide');
+        }
+
+        function UpdateStaffSelection() {
+            $("#TBLStaff").find("tr:gt(0)").remove();
+
+            var RoleSelectionClass = $(".StaffCodeSelection");
+
+            var SelectedStaff = $("#SelectedStaff");
+            var data = "";
+
+            for (var i = 0; i < RoleSelectionClass.length; i++) {
+                if (RoleSelectionClass[i].checked == true) {
+                    data = data + RoleSelectionClass[i].id + ',';
+                    // Amend to table
+                    var quote_str = "'" + RoleSelectionClass[i].id + "'";
+
+                    $('#TBLStaff tr:last').after('<tr><td>' + RoleSelectionClass[i].id + '</td><td>' + RoleSelectionClass[i].value + '</td><td> ' +
+                        '<a class="btn btn-primary" onclick="DeleteSelectedStaff(this, ' + quote_str + ')"><i class="bi bi-trash"></i></a>' +
+                        '</td></tr>');
+                }
+            };
+
+            SelectedStaff.val(data);
+
+        }
+
+        function DeleteSelectedStaff(el, StaffCode) {
+            $(el).closest("tr").remove();
+            var element = "#" + StaffCode;
+            $(element).prop('checked', false);
+        };
+
+    </script>
+}

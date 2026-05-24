@@ -1,0 +1,145 @@
+﻿@using SMSv1.Models;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Add Stock";
+    ViewData["PageID"] = "StockNav";
+}
+@model EditStock
+<div class="page-heading">
+    <h3>Stock Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Add Stock</h4>
+                    <a class="btn btn-primary" asp-controller="StockMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-controller="StockMgm" asp-action="Add">
+                    <input type="hidden" class="form-control" asp-for="@Model.Stock.quantity" value="1">
+
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Model Code</label>
+                                <input type="text" class="form-control" asp-for="@Model.Stock.modelCode">
+                                <span asp-validation-for="@Model.Stock.modelCode" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Description</label> @* Stock Name field *@
+                                <input type="text" class="form-control" asp-for="@Model.Stock.stockName">
+                                <span asp-validation-for="@Model.Stock.stockName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Remarks</label> @* Description field *@
+                                <input type="text" class="form-control" asp-for="@Model.Stock.description">
+                                <span asp-validation-for="@Model.Stock.description" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Category</label>
+                                @if (Model.StockCats != null)
+                                {
+                                    <select class="form-control" asp-for="Stock.stockCategoryUUID" asp-items="@(new SelectList(Model.StockCats, "generatedUUID", "categoryName"))">
+                                        <option value="">Select Stock Category</option>
+                                    </select>
+                                    <span asp-validation-for="@Model.Stock.stockCategoryUUID" class="text-danger"></span>
+                                }
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Type</label>
+                                @if (Model.StockTypes != null)
+                                {
+                                    <select class="form-control" asp-for="Stock.stockTypeUUID" asp-items="@(new SelectList(Model.StockTypes, "generatedUUID", "stockTypeName"))">
+                                        <option value="">Select Stock Type Name</option>
+                                    </select>
+                                    <span asp-validation-for="@Model.Stock.stockTypeUUID" class="text-danger"></span>
+                                }
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Weight</label>
+                                <input type="text" class="form-control" asp-for="@Model.Stock.weight" step="0.01">
+                                <span asp-validation-for="@Model.Stock.weight" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Unit</label>
+                                <select asp-for="@Model.Stock.unit" class="form-control">
+                                    <option value="">Please select...</option>
+                                    <option value="g" selected>gram (g)</option>
+                                    <option value="oz">Ounce (oz)</option>
+                                    <option value="kg">kilogram (kg)</option>
+                                </select>
+                                <span asp-validation-for="@Model.Stock.unit" class="text-danger"></span>
+                            </div>
+                        </div>
+                        @* <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Quantity</label>
+                                <input type="number" class="form-control" asp-for="@Model.Stock.quantity" step="1">
+                                <span asp-validation-for="@Model.Stock.quantity" class="text-danger"></span>
+                            </div>
+                        </div> *@
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Branch</label>
+                                @if (Model.Branches != null)
+                                {
+                                    <select class="form-control" asp-for="Stock.branchUUID" asp-items="@(new SelectList(Model.Branches, "generatedUUID", "branchName"))">
+                                    </select>
+                                    <span asp-validation-for="@Model.Stock.branchUUID" class="text-danger"></span>
+                                }
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Status</label>
+                                <select class="form-control" asp-for="@Model.Stock.status">
+                                    <option value="">Please select...</option>
+                                    <option value="0">Void</option>
+                                    <option value="1" selected>Available</option>
+                                    <option value="2">Reserved/Book</option>
+                                    <option value="3">Sold</option>
+                                    <option value="4">Transferring</option>
+                                    <option value="5">Transferred To Supplier</option>
+                                </select>
+                                <span asp-validation-for="@Model.Stock.status" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+            
+        });
+    </script>
+}

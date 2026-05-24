@@ -1,0 +1,163 @@
+﻿@model SMSv1.Models.Campaign;
+
+@{
+    ViewData["Title"] = "Edit Campaign";
+    ViewData["PageID"] = "CampaignNav";
+}
+
+<div class="page-heading">
+    <h3>Campaign Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Add Campaign</h4>
+                    <a class="btn btn-primary" asp-area="CampaignMgm" asp-controller="CampaignMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-action="Edit">
+                    <input asp-for="@Model.CampaignID" type="hidden" class="form-control" />
+                    <input asp-for="@Model.IsDefault" type="hidden" class="form-control" />
+                    <input asp-for="@Model.ConcurrentStamp" type="hidden" class="form-control" />
+                    <input asp-for="@Model.GeneratedUUID" type="hidden" class="form-control" />
+                    <input asp-for="@Model.CreatedBy" type="hidden" class="form-control" />
+                    <input asp-for="@Model.CreatedDate" type="hidden" class="form-control" />
+
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Code</label>
+                                    <input type="text" class="form-control" placeholder="Enter Campaign Code" value="@Model.CampaignID" disabled>
+                                    <span asp-validation-for="@Model.CampaignID" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Name</label>
+                                    <input type="text" class="form-control" placeholder="Enter Campaign Name" asp-for="@Model.CampaignName">
+                                    <span asp-validation-for="@Model.CampaignName" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Status</label>
+                                    <select class="form-control" asp-for="@Model.Status">
+                                        <option value="1" selected="true">Active</option>
+                                        <option value="0">Inactive</option>
+                                    </select>
+                                    <span asp-validation-for="@Model.Status" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Default Campaign?</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="IsDefault" id="IsDefaultNo" value="No">
+                                        <label class="form-check-label" for="flexRadioDefault1">
+                                            No
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="IsDefault" id="IsDefaultYes" value="Yes">
+                                        <label class="form-check-label" for="flexRadioDefault2">
+                                            Yes
+                                        </label>
+                                    </div>
+                                    <span asp-validation-for="IsDefault" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label mt-4">BND Rate</label>
+                                    <input type="text" class="form-control" placeholder="Enter BND Rate" asp-for="@Model.Amount">
+                                    <span asp-validation-for="@Model.Amount" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label mt-4">MTGoid Points Rate</label>
+                                    <input type="text" class="form-control" placeholder="Enter MTGoid Points Rate" asp-for="@Model.MTPoint">
+                                    <span asp-validation-for="@Model.MTPoint" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Start Date</label>
+                                    <input class="form-control" type="text" asp-for="@Model.CampaignStartDate" placeholder="Enter Campaign Start Date" autocomplete="off">
+                                    <span asp-validation-for="@Model.CampaignStartDate" class="text-danger"></span>
+                                </div>
+                                <div class="form-group" id="ExpiryDateDiv">
+                                    <label class="form-label mt-4">Expiry Date</label>
+                                    <input class="form-control" type="text" asp-for="@Model.CampaignEndDate" placeholder="Enter Campaign Expiry Date" autocomplete="off">
+                                    <span asp-validation-for="@Model.CampaignEndDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Remarks</label>
+                                <textarea class="form-control" placeholder="Enter Remarks" asp-for="@Model.Remarks"></textarea>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure?')">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+
+    <script>
+        var isDefault = "@Model.IsDefault";
+
+        $(document).ready(function () {
+            $("#CampaignStartDate").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<",
+                minDate: "today"
+            });
+
+            $("#CampaignEndDate").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<",
+                minDate: new Date().fp_incr(1)
+            });
+
+            $('input[type=radio][name=IsDefault]').change(function () {
+                if (this.value == 'Yes') {
+                    $('#ExpiryDateDiv').hide();
+
+                    $('#IsDefault').val(true);
+
+                    $('#CampaignEndDate').rules('add', {
+                        required: false   // overwrite an existing rule
+                    });
+                }
+                else if (this.value == 'No') {
+                    $('#ExpiryDateDiv').show();
+
+                    $('#IsDefault').val(false);
+
+                    $('#CampaignEndDate').rules('add', {
+                        required: true   // overwrite an existing rule
+                    });
+                }
+            });
+
+            // Auto call for the first time.
+            if (isDefault == "True") {
+                $('#IsDefaultYes').attr('checked', 'checked');
+                $('#IsDefaultYes').change();
+            }
+            else {
+                $('#IsDefaultNo').attr('checked', 'checked');
+                $('#IsDefaultNo').change();
+            }
+        });
+
+    </script>
+}

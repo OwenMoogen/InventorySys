@@ -1,0 +1,117 @@
+﻿@using SMSv1.Models;
+@using SMSv1.Enums;
+
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@{
+    ViewData["Title"] = "Stock Transfer Access Setting";
+    ViewData["PageID"] = "StockTransferAccessNav";
+}
+@model List<StockTransferAccess>
+
+<div class="page-heading">
+    <h3>Stock Transfer Access Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="StockTransferAccessMgm" asp-controller="StockTransferAccessMgm" asp-action="Add">Grant Access</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="TBLStockTransferAccessStaffList" class="table table-hover" style="width:100%;">
+                    <thead>
+                        <tr class="table-primary">
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>OTP</th>
+                            <th>Status</th>
+                            <th>Start Date</th>
+                            <th>Expiry Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            var count = 1;
+                            foreach (var item in Model)
+                            {
+                                string badge = "";
+                                switch (item.status)
+                                {
+                                    case (int)StockTransferAccessStatusEnum.Active:
+                                        badge = "bg-success";
+                                        break;
+                                    case (int)StockTransferAccessStatusEnum.Expired:
+                                        badge = "bg-warning";
+                                        break;
+                                    case (int)StockTransferAccessStatusEnum.Inactive:
+                                        badge = "bg-danger";
+                                        break;
+                                    default:
+                                        badge = "bg-danger";
+                                        break;
+                                }
+
+                                <tr>
+                                    <td>@item.staffCode</td>
+                                    <td>@item.staffName</td>
+                                    <td>@item.passcode</td>
+                                    <td>
+                                        <span class="badge @badge">@item.statusDisplay</span>
+                                    </td>
+                                    <td>@item.startDateDisplay</td>
+                                    <td>@item.expiryDateDisplay</td>
+                                </tr>
+                                count++;
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLStockTransferAccessStaffList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+        });
+
+    </script>
+
+}

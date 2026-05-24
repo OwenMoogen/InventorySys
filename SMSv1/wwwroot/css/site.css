@@ -1,0 +1,36 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+    /* For mobile phones: */
+    .TaskBodyCard {
+        height: 200px !important;
+    }
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+
+.flex-box {
+    display: flex;
+    justify-content: space-between;
+}
+
+.flex-box-2 {
+    display: flex;
+    justify-content: flex-end;
+}

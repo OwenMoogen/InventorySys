@@ -1,0 +1,188 @@
+﻿@model SMSv1.ViewModels.CampaignL;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Settings";
+    ViewData["PageID"] = "ModuleSettingNav";
+}
+
+<div class="page-heading">
+    <h3>Setting</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="ActiveCampaign-tab" data-bs-toggle="tab" href="#ActiveCampaign" role="tab" aria-controls="ActiveCampaign" aria-selected="true"><span class="badge bg-success">Group Code</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="UpcomingCampaign-tab" data-bs-toggle="tab" href="#UpcomingCampaign" role="tab" aria-controls="UpcomingCampaign" aria-selected="true"><span class="badge bg-info">Category</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="ExpiredCampaign-tab" data-bs-toggle="tab" href="#ExpiredCampaign" role="tab" aria-controls="ExpiredCampaign" aria-selected="false" tabindex="-1"><span class="badge bg-danger">Design Code</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="Measurement-tab" data-bs-toggle="tab" href="#Measurement" role="tab" aria-controls="Measurement" aria-selected="false" tabindex="-1"><span class="badge bg-danger">Measurement</span></a>
+                    </li>
+                </ul>
+                <br />
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade active show" id="ActiveCampaign" role="tabpanel" aria-labelledby="ActiveCampaign-tab">
+                        <div class="row">
+                            <div class="flex-box">
+                                <h4>Group Code</h4>
+                                <a class="btn btn-primary" asp-area="" asp-controller="CampaignMgm" asp-action="Add">Add</a>
+                            </div>
+
+                            <table id="TBLCampaignList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Date Start</th>
+                                        <th>BND Rate</th>
+                                        <th>MTGPoints Rate</th>
+                                        <th>Date Expired</th>
+                                        <th>Status</th>
+                                        <th width="10%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="UpcomingCampaign" role="tabpanel" aria-labelledby="UpcomingCampaign-tab">
+                        <div class="row">
+                            <table id="TBLUpcomingCampaignList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Date Start</th>
+                                        <th>BND Rate</th>
+                                        <th>MTGPoints Rate</th>
+                                        <th>Date Expired</th>
+                                        <th>Status</th>
+                                        <th width="10%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="ExpiredCampaign" role="tabpanel" aria-labelledby="ExpiredCampaign-tab">
+                        <div class="row">
+                            <partial name="/Views/StockCatMgm/index.cshtml" />
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="Measurement" role="tabpanel" aria-labelledby="Measurement-tab">
+                        <div class="row">
+                            <table id="TBLMeasurementList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Date Start</th>
+                                        <th>BND Rate</th>
+                                        <th>MTGPoints Rate</th>
+                                        <th>Date Expired</th>
+                                        <th>Status</th>
+                                        <th width="10%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLCampaignList').DataTable(
+                {
+                    autowidth: false,
+                    columns: [{ width: '20%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+
+            var table2 = $('#TBLUpcomingCampaignList').DataTable(
+                {
+                    autoWidth: false,
+                    columns: [{ width: '20%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table2.searchBuilder.container().prependTo(table2.table().container());
+
+            var table3 = $('#TBLExpiredCampaignList').DataTable(
+                {
+                    autoWidth: false,
+                    columns: [{ width: '20%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table3.searchBuilder.container().prependTo(table3.table().container());
+        });
+
+
+
+    </script>
+
+}

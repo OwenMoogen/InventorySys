@@ -1,0 +1,75 @@
+﻿@using SMSv1.Models;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+
+@{
+    ViewData["Title"] = "Edit Stock Category";
+    ViewData["PageID"] = "StockCatNav";
+}
+@model StockCat;
+
+<div class="page-heading">
+    <h3>Stock Category Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4 class="card-title">Edit Stock Category</h4>
+                    <a class="btn btn-primary" asp-area="" asp-controller="StockCatMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-controller="StockCatMgm" asp-action="Edit">
+                    <input asp-for="@Model.concurrentStamp" type="hidden" class="form-control">
+                    <input asp-for="@Model.categoryCode" type="hidden" class="form-control">
+                    <input asp-for="@Model.generatedUUID" type="hidden" class="form-control">
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Category Code</label>
+                                <input type="text" class="form-control" value="@Model.categoryCode" disabled>
+                                <span asp-validation-for="@Model.categoryCode" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Category Name</label>
+                                <input type="text" class="form-control" placeholder="Enter Branch Name" asp-for="@Model.categoryName">
+                                <span asp-validation-for="@Model.categoryName" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Status</label>
+                                <select asp-for="@Model.status" class="form-control">
+                                    <option value="">Please select...</option>
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                                <span asp-validation-for="@Model.status" class="text-danger"></span>
+                            </div>
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure?')">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+        });
+
+    </script>
+
+}

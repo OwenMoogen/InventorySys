@@ -1,0 +1,199 @@
+﻿@using SMSv1.ViewModels;
+@model StockTransferAddVM
+
+@{
+    ViewData["Title"] = "Add Stock Transfer - Step 2";
+    ViewData["PageID"] = "StockTransferNav";
+}
+
+<div class="page-heading">
+    <h3>Stock Transfer Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Step 2: Select Stocks</h4>
+                    <a class="btn btn-primary" asp-controller="StockTransferMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form id="stockSelectionForm" method="post" action="/StockTransferMgm/AddStockTransfer">
+                    <input type="hidden" name="SelectedStaffCode" value="@Model.selectedStaffCode" />
+                    <input type="hidden" name="SelectedCurrentBranch" value="@Model.selectedCurrentBranch" />
+                    <input type="hidden" name="SelectedNewBranch" value="@Model.selectedNewBranch" />
+                    <input type="hidden" name="TransferDate" value="@Model.transferDate" />
+
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">Stock Code</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="stockCodeInput" name="StockCode"
+                                   placeholder="Enter Stock Code (Model Code)"
+                                   data-val="true"
+                                   data-val-required="Stock Code is required."
+                                   data-val-remote="Stock Code is not exist or sold"
+                                   data-val-remote-url="@Url.Action("VerifyStockCode", "BookingMgm")"/>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="StockCode" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 row">
+                        <div class="col-sm-10 offset-sm-2">
+                            <button type="button" id="addStockButton" class="btn btn-secondary">Add Stock</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <table class="table table-striped" id="selectedStocksTable">
+                            <thead>
+                                <tr>
+                                    <th>Stock Code</th>
+                                    <th>Stock Name</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Selected stocks will be dynamically appended here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" id="backButton"
+                                data-staff-code="@Model.selectedStaffCode"
+                                data-current-branch="@Model.selectedCurrentBranch"
+                                data-new-branch="@Model.selectedNewBranch">
+                            Back to Step 1
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Confirm
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const selectedStocksTable = $("#selectedStocksTable tbody");
+
+            // Create lookup objects from the stockList model data
+            const modelCodeToDetails = {};
+
+            @foreach (var stock in Model.stockList)
+            {
+                <text>
+                    // Extract model code from Text property (format: "modelCode - stockName")
+                    var textParts = "@stock.Text".split(" - ");
+                    var modelCode = textParts[0];
+                    var stockName = textParts.length > 1 ? textParts[1] : "";
+
+                    // Extract UUID from Value property (format: "generatedUUID - concurrentStamp")
+                    var generatedUUID = "@stock.Value";
+
+                    // Create mapping from model code to details
+                    modelCodeToDetails[modelCode] = {
+                        generatedUUID: generatedUUID,
+                        stockName: stockName
+                    };
+                </text>
+            }
+
+            // Function to add stock to table
+            function addStockToTable(modelCode) {
+                // Check if model code exists in our lookup
+                if (modelCodeToDetails[modelCode]) {
+                    const details = modelCodeToDetails[modelCode];
+
+                    selectedStocksTable.append(`
+                            <tr data-stock-uuid="${details.generatedUUID}" data-model-code="${modelCode}">
+                                <td>${modelCode}</td>
+                                <td>${details.stockName}</td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm remove-stock">Remove</button>
+                                </td>
+                            </tr>
+                        `);
+                    $("#stockCodeInput").val('').focus();
+                } else {
+                    alert("Stock code not found in current branch.");
+                }
+            }
+
+            // Add stock button click handler
+            $("#addStockButton").on("click", function () {
+                const modelCode = $("#stockCodeInput").val().trim();
+
+                if (!modelCode) {
+                    alert("Please enter a stock code (model code).");
+                    return;
+                }
+
+                // Check if stock code already exists in table
+                if ($("#selectedStocksTable tbody tr[data-model-code='" + modelCode + "']").length > 0) {
+                    alert("This stock has already been added.");
+                    return;
+                }
+
+                // Validate the stock code using the remote validation
+                const validator = $("#stockSelectionForm").validate();
+                if (validator.element("#stockCodeInput")) {
+                    addStockToTable(modelCode);
+                }
+            });
+
+            // Allow pressing Enter to add stock
+            $("#stockCodeInput").on("keypress", function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    $("#addStockButton").click();
+                }
+            });
+
+            // Remove stock button handler
+            $(document).on("click", ".remove-stock", function () {
+                $(this).closest("tr").remove();
+            });
+
+            // Back button handler
+            $("#backButton").on("click", function () {
+                const staffCode = $(this).data("staff-code");
+                const currentBranch = $(this).data("current-branch");
+                const newBranch = $(this).data("new-branch");
+                const url = `/StockTransferMgm/AddStep1?staffCode=${encodeURIComponent(staffCode)}&currentBranch=${encodeURIComponent(currentBranch)}&newBranch=${encodeURIComponent(newBranch)}`;
+                window.location.href = url;
+            });
+
+        });
+
+        // Form submission handler
+        $("#stockSelectionForm").on("submit", function (e) {
+            const selectedRows = $("#selectedStocksTable tbody tr");
+            if (selectedRows.length === 0) {
+                alert("Please select at least one stock before submitting.");
+                e.preventDefault();
+                return;
+            }
+
+            // Disable validation for StockCode input before submit
+            $("#stockCodeInput").rules("remove", "required");
+            $("#stockCodeInput").rules("remove", "remote");
+
+            $(this).find(".dynamic-stock").remove();
+
+            $("#selectedStocksTable tbody tr").each(function (index) {
+                const stockUUID = $(this).data("stock-uuid");
+                const hiddenInput = `<input type="hidden" name="selectedStockUUIDs[${index}]" value="${stockUUID}" class="dynamic-stock" />`;
+                $("#stockSelectionForm").append(hiddenInput);
+            });
+        });
+    </script>
+}

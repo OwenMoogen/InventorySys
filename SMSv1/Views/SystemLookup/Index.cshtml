@@ -1,0 +1,93 @@
+﻿@using SMSv1.Constant
+@model SMSv1.ViewModels.SystemLookupL;
+
+@{
+	ViewData["Title"] = "Lookup";
+	ViewData["PageID"] = "LookupNav";
+}
+
+<div class="page-heading">
+	<h3>System Look Up</h3>
+	<hr />
+</div>
+<div class="page-content">
+	<section class="row">
+		<div class="card">
+			@if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+			{
+				<div class="alert @AlertType alert-dismissible show fade mt-3">
+					@Message
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			}
+			<div class="card-header">
+				<div class="flex-box-2">
+					<a class="btn btn-primary" asp-area="" asp-controller="SystemLookup" asp-action="Add">Add</a>
+				</div>
+			</div>
+			<div class="card-body">
+				<table id="TBLBranchList" class="table table-hover" style="width:100%;">
+					<thead>
+						<tr class="table-primary">
+							<th width="5%">record_no</th>
+							<th>def_group_id</th>
+							<th>def_group_name</th>
+							<th>def_id</th>
+							<th>def_name</th>
+							<th>def_value_1</th>
+							<th>def_value_2</th>
+							<th>status</th>
+							<th width="10%">Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						@if (Model.ResponseCode == APIResponseCode.SUCCESS && Model.listLookup != null && Model.listLookup.Any())
+						{
+							foreach (var lookup in Model.listLookup)
+							{
+								<tr>
+									<td>@lookup.recordNo</td>
+									<td>@lookup.defGroupId</td>
+									<td>@lookup.defGroupName</td>
+									<td>@lookup.defId</td>
+									<td>@lookup.defName</td>
+									<td>@lookup.defValue1</td>
+									<td>@lookup.defValue2</td>
+									<td>@lookup.status</td>
+									<td></td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+</div>
+
+@section Scripts {
+
+	<script>
+
+		$(document).ready(function () {
+
+			var table = $('#TBLBranchList').DataTable(
+				{
+					responsive: true,
+					autowidth: false,
+					order: [],
+					searchBuilder: true,
+					language: {
+						searchBuilder: {
+							title: 'Advance Filter'
+						}
+					}
+					//dom: 'lrt'
+				}
+			);
+			table.searchBuilder.container().prependTo(table.table().container());
+		});
+	</script>
+
+}

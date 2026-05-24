@@ -1,0 +1,143 @@
+﻿@model SMSv1.ViewModels.BranchLBE;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Branch";
+    ViewData["PageID"] = "BranchNav";
+}
+
+
+<div class="page-heading">
+    <h3>Branch Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="" asp-controller="BranchMgm" asp-action="Add">Add</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="TBLBranchList" class="table table-hover" style="width:100%;">
+                    <thead>
+                        <tr class="table-primary">
+                            @*<th width="5%">No.</th>*@
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Is HQ Outlet</th>
+                            <th>Date Created</th>
+                            <th width="10%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || Model.branchsBE.Count() < 1)
+                        {
+                            // Loader
+                        }
+                        else
+                        {
+                            foreach (var item in Model.branchsBE)
+                            {
+                                var IsHQ = @item.hq ? "Yes" : "No";
+
+                                <tr>
+                                    @*<td>@item.RecordNo</td>*@
+                                    <td>@item.branchCode</td>
+                                    <td>@item.branchName</td>
+                                    <td>@IsHQ</td>
+                                    <td>@item.createdDate?.ToString("dd-MM-yyyy")</td>
+                                    <td>
+                                        <a class="btn btn-primary" asp-controller="BranchMgm" asp-action="Edit" asp-route-BranchGUID="@item.generatedUUID"><i class="bi bi-pencil"></i></a>
+                                        <a class="btn btn-danger" onclick="deleteBranch('@item.branchCode')" style="display: none;"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+<div class="modal fade text-left w-100" id="DeleteStockModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Delete Branch</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col text-center">
+                        <p>Are you sure that you would like to <b>Delete <span id="BranchCodePlaceholder"></span></b> ?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="deleteButton">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLBranchList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+        });
+
+        function deleteBranch(BranchCode) {
+            $("#BranchCodePlaceholder").text(BranchCode);
+            $("#DeleteStockModal").modal('show');
+
+            $("#deleteButton").on("click", function () {
+                $.ajax({
+                    url: '/BranchMgm/Delete', 
+                    type: 'POST', 
+                    data: { branchCode: BranchCode },
+                    success: function (result) {
+                        $("#DeleteStockModal").modal('hide');
+                    },
+                    error: function (error) {
+
+                    }
+                });
+            });
+        };
+
+        
+    </script>
+
+}

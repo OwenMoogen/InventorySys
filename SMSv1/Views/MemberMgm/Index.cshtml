@@ -1,0 +1,134 @@
+﻿@using SMSv1.Enums;
+@using SMSv1.Models;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Member Page";
+    ViewData["PageID"] = "MemberNav";
+}
+@model List<Member>;
+<div class="page-heading">
+    <h3>Member Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="MemberMgm" asp-controller="MemberMgm" asp-action="Add">Add</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="TBLMemberList" class="table table-hover" style="width:100%;">
+                    <thead>
+                        <tr class="table-primary">
+                            <th width="5%">Member Code</th>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>NRIC</th>
+                            <th>Start Date</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                            <th width="15%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null)
+                        {
+                            // Loader
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                string badge = "";
+
+                                if (Enum.TryParse(item.Status, out MemberStatusEnum Status))
+                                {
+
+                                    @* DateOnly.TryParseExact(item.ExpiryDate, "dd-MM-yyyy", out DateOnly expiredDate);
+
+                                    if (Status != MemberStatusEnum.Suspended && expiredDate != null)
+                                    {
+                                        var todayDate = DateOnly.ParseExact(DateTime.Now.ToString("dd-MM-yyyy"), "dd-MM-yyyy"); ;
+
+                                        if (expiredDate < todayDate)
+                                        {
+                                            Status = MemberStatusEnum.Expired;
+                                        }
+                                    } *@
+
+                                    switch (Status)
+                                    {
+                                        case MemberStatusEnum.Active:
+                                            badge = "bg-success";
+                                            break;
+                                        case MemberStatusEnum.Suspended:
+                                            badge = "bg-warning";
+                                            break;
+                                        case MemberStatusEnum.Expired:
+                                            badge = "bg-danger";
+                                            break;
+                                        default:
+                                            badge = "bg-danger";
+                                            break;
+                                    }
+                                }
+
+                                <tr>
+                                    <td>@item.MemberCode</td>
+                                    <td>@item.Name</td>
+                                    <td>@item.PhoneNumber</td>
+                                    <td>@item.NRIC</td>
+                                    <td>@item.StartDate</td>
+                                    <td>@item.PointBalance</td>
+                                    <td><span class="badge @badge">@Status</span></td>
+                                    <td>
+                                        <a class="btn btn-primary" asp-controller="MemberMgm" asp-action="Edit" asp-route-GeneratedUUID="@item.GeneratedUUID"><i class="bi bi-pencil"></i></a>
+                                        @* <a class="btn btn-primary" asp-controller="MemberMgm" asp-action="Renew" asp-route-GeneratedUUID="@item.GeneratedUUID"><i class="bi bi-person-plus-fill"></i></a> *@
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLMemberList').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+        });
+    </script>
+
+}

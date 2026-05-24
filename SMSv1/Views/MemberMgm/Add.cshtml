@@ -1,0 +1,121 @@
+﻿@using SMSv1.Models;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model Member;
+@{
+    ViewData["Title"] = "Add Member";
+    ViewData["PageID"] = "MemberNav";
+}
+
+<div class="page-heading">
+    <h3>Member Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Add Member</h4>
+                    <a class="btn btn-primary" asp-area="MemberMgm" asp-controller="MemberMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-controller="MemberMgm" asp-action="Add">
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Code</label>
+                                <input type="text" class="form-control" placeholder="Enter Member Code" asp-for="@Model.MemberCode">
+                                <span asp-validation-for="@Model.MemberCode" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Name</label>
+                                <input type="text" class="form-control" placeholder="Enter Member Name" asp-for="@Model.Name">
+                                <span asp-validation-for="@Model.Name" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">NRIC</label>
+                                <input type="text" class="form-control" placeholder="Enter Member NRIC" asp-for="@Model.NRIC">
+                                <span asp-validation-for="@Model.NRIC" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Contact</label>
+                                <input type="text" class="form-control" placeholder="Enter Member Contact" asp-for="@Model.PhoneNumber">
+                                <span asp-validation-for="@Model.PhoneNumber" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Start Date</label>
+                                <input class="form-control" type="text" asp-for="@Model.StartDate" placeholder="Select Membership Start Date" autocomplete="off">
+                                <span asp-validation-for="@Model.StartDate" class="text-danger"></span>
+                            </div>
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure?')">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        $(document).ready(function () {
+            $("#StartDate").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<"
+            });
+        });
+
+        // $('#StartDate').change(function () {
+        //     var date = Date($('#StartDate').val());
+        //     var validityPeriod = parseInt($('#txtValidityPeriod').val());
+
+        //     if (isNaN(validityPeriod))
+        //         return;
+
+        //     $('#txtExpiry').val(formatDateToDDMMYYYY(addMonthsToDate(date, validityPeriod)).toString());
+
+        // });
+
+        // $('#txtValidityPeriod').change(function () {
+        //     var date = Date($('#txtStartDate').val());
+        //     var validityPeriod = parseInt($('#txtValidityPeriod').val());
+
+        //     if (date == null)
+        //         return;
+
+        //     $('#txtExpiry').val(formatDateToDDMMYYYY(addMonthsToDate(date, validityPeriod)).toString());
+
+        // });
+
+        // function addMonthsToDate(date, months) {
+        //     const newDate = new Date(date);
+        //     newDate.setMonth(newDate.getMonth() + months);
+        //     return newDate;
+        // }
+
+        // function formatDateToDDMMYYYY(date) {
+        //     if (!(date instanceof Date)) {
+        //         return 'Invalid Date';
+        //     }
+
+        //     const day = String(date.getDate()).padStart(2, '0');
+        //     const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+        //     const year = date.getFullYear();
+
+        //     return `${day}-${month}-${year}`;
+        // }
+
+    </script>
+}

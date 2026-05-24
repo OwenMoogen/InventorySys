@@ -1,0 +1,91 @@
+﻿@using SMSv1.Constant
+@using SMSv1.Models;
+@using Microsoft.AspNetCore.Identity;
+@using SMSv1.Areas.Identity.Data;
+
+@inject SignInManager<ApplicationUser> SgnInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+
+@{
+    ViewData["Title"] = "Grant Staff Stock Transfer Access";
+    ViewData["PageID"] = "StockTransferAccessNav";
+}
+@model StockTransferAccessAddModel
+
+<div class="page-heading">
+    <h3>Stock Transfer Access Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4 class="card-title">Grant Staff Stock Transfer Access</h4>
+                    <a class="btn btn-primary" asp-area="StockTransferAccessMgm" asp-controller="StockTransferAccessMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-action="Add">
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="form-label mt-4">Staff Code (Staff Name)</label>
+                                <select class="form-select" asp-for="@Model.staffCode" asp-items="@Model.staffList">
+                                </select>
+                                <span asp-validation-for="@Model.staffList" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Start Date</label>
+                                <input type="text" class="form-control" placeholder="Pick Start Date" asp-for="@Model.startDateDisplay">
+                                <span asp-validation-for="@Model.startDateDisplay" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label mt-4">Expiry Date</label>
+                                <input type="text" class="form-control" placeholder="Pick Expiry Date" asp-for="@Model.expiredDateDisplay">
+                                <span asp-validation-for="@Model.expiredDateDisplay" class="text-danger"></span>
+                            </div>                            
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure?')">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        const choices2 = new Choices('#staffCode');
+        
+        $(document).ready(function () {
+            choices2.init();
+
+            $("#startDateDisplay").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<"
+            });
+
+            $("#expiredDateDisplay").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<"
+            });
+        });
+    </script>
+
+}

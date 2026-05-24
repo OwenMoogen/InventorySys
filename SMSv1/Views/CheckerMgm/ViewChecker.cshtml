@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "View Stock Check";
+    ViewData["PageID"] = "CheckerNav";
+}
+
+@model SMSv1.ViewModels.UpdateCheckerVM;
+
+<div class="page-heading">
+    <h3>Checker Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>View Stock Check</h4>
+                    <a class="btn btn-primary" asp-area="" asp-controller="CheckerMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <input type="hidden" id="batchNo" name="batchNo" value="batchNo">
+                <input type="hidden" id="stockScannedString" name="stockScannedString">
+
+                <div class="form-body">
+                    <div class="row">
+                        <div class="form-group">
+                            <label class="form-label mt-4">Branch: @Model.branchName</label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label mt-4">Staff Checker</label>
+                            <table id="TBLStaff" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th width="35%">Code</th>
+                                        <th>Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.staffList.Any())
+                                    {
+                                        foreach (var staff in Model.staffList)
+                                        {
+                                            <tr>
+                                                <td>@staff.staffCode</td>
+                                                <td>@staff.staffName</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label mt-4">Scanning Overall</label>
+                            <table id="TBLStaff" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-warning">
+                                        <th width="35%">Previous Scan: 2025-04-01</th>
+                                        <th>1500</th>
+                                    </tr>
+                                    <tr class="table-primary">
+                                        <th width="35%">New Scan: 2025-04-27</th>
+                                        <th>1501</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <div class="form-group">
+                            <div class="flex-box">
+                                <label class="form-label mt-4" style="color: red;">Stock Results need to attend</label>
+                            </div>
+                            <table id="TBLStockItem" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-danger">
+                                        <th width="35%">Code</th>
+                                        <th>Previous Scanned Date</th>
+                                        <th>Branch Location</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.scannedStock.Any())
+                                    {
+                                        foreach (var stock in Model.scannedStock)
+                                        {
+                                            <tr>
+                                                <td>@stock</td>
+                                                <td>2025-04-01</td>
+                                                <td>Q-Lap</td>
+                                                <td>Sold</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <br />
+                    </div>
+                    <div class="text-end">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade text-left w-100" id="LoadingModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Please wait..</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+
+
+    <script>
+        var table = "";
+
+        $(document).ready(function () {
+            table = $('#TBLStockItem').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: []
+                    //dom: 'lrt'
+                }
+            );
+        });
+    </script>
+
+}

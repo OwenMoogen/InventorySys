@@ -1,0 +1,155 @@
+﻿@using SMSv1.Constant
+@using SMSv1.ViewModels
+
+@{
+    ViewData["Title"] = "View Stock";
+    ViewData["PageID"] = "StockNav";
+}
+
+@section HeaderScripts {
+
+}
+@model ViewStockVM
+
+<div class="page-heading">
+    <h3>Stock Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Stock Audit</h4>
+                    <a class="btn btn-primary" asp-controller="StockMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="row">
+        <div class="col-12 col-lg-3">
+            <div class="row">
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table table-bordered table-striped table-hover" style="width: 100%; font-size: 18px;">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th colspan="2" class="text-center">Stock Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>Model Code</th>
+                                    <td>@Model.StockInfo.Stock.modelCode</td>
+                                </tr>
+                                <tr>
+                                    <th>Description</th>
+                                    <td>@Model.StockInfo.Stock.stockName</td>
+                                </tr>
+                                <tr>
+                                    <th>Remarks</th>
+                                    <td>@Model.StockInfo.Stock.description</td>
+                                </tr>
+                                <tr>
+                                    <th>Category</th>
+                                    <td>@Model.StockInfo.StockCats?.FirstOrDefault(i => i.generatedUUID == Model.StockInfo.Stock.stockCategoryUUID)?.categoryName</td>
+                                </tr>
+                                <tr>
+                                    <th>Type</th>
+                                    <td>@Model.StockInfo.StockTypes?.FirstOrDefault(i => i.generatedUUID == Model.StockInfo.Stock.stockTypeUUID)?.stockTypeName</td>
+                                </tr>
+                                <tr>
+                                    <th>Weight</th>
+                                    <td>@Model.StockInfo.Stock.weight</td>
+                                </tr>
+                                <tr>
+                                    <th>Unit</th>
+                                    <td>@Model.StockInfo.Stock.unit</td>
+                                </tr>
+                                <tr>
+                                    <th>Branch</th>
+                                    <td>@Model.StockInfo.Branches?.FirstOrDefault(i => i.generatedUUID == Model.StockInfo.Stock.branchUUID)?.branchName</td>
+                                </tr>
+                                <tr>
+                                    <th>Status</th>
+                                    @{
+                                        var status = string.Empty;
+
+                                        switch (@Model.StockInfo.Stock.status)
+                                        {
+                                            case "0": status = "Void"; break;
+                                            case "1": status = "Available"; break;
+                                            case "2": status = "Reserved/Book"; break;
+                                            case "3": status = "Sold"; break;
+                                            case "4": status = "Transferring"; break;
+                                            case "5": status = "Transferred To Supplier"; break;
+                                        }
+                                        <td>@status</td>
+                                    }
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="col-12 col-lg-9">
+            <div class="card">
+                <div class="card-header">
+                    <div class="flex-box">
+                        <h4>Audit Log</h4>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table id="TBLAuditLog" class="table table-hover" style="width:100%;">
+                        <thead>
+                            <tr class="table-primary">
+                                <th>Date</th>
+                                <th>Action</th>
+                                <th>Update By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.AuditTrailInfo != null @* && Model.AuditTrailInfo.ResponseCode == APIResponseCode.SUCCESS && Model.AuditTrailInfo.data.Any() *@)
+                            {
+                                foreach (var item in Model.AuditTrailInfo.data)
+                                {
+                                    <tr>
+                                        <td>@item.createdDate</td>
+                                        <td>@item.action</td>
+                                        <td>@item.fullname</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+
+            var table = $('#TBLAuditLog').DataTable(
+                {
+                    responsive: true,
+                    autowidth: false,
+                    order: [],
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+        });
+    </script>
+
+}

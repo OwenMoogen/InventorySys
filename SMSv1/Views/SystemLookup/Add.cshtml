@@ -1,0 +1,92 @@
+﻿@using SMSv1.Helper;
+@using SMSv1.Enums;
+@model SMSv1.Models.SystemLookUp;
+
+@{
+    ViewData["Title"] = "Add Look Up";
+    ViewData["PageID"] = "LookupNav";
+}
+
+<div class="page-heading">
+    <h3>System Look Up</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4 class="card-title">Add Look Up</h4>
+                    <a class="btn btn-primary" asp-area="SystemLookUp" asp-controller="SystemLookUp" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-action="Add">
+
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Def Group</label>
+                                    <select asp-for="status" class="form-control">
+                                        <option value="">Please select...</option>
+                                        @{
+                                            var DefGroupSelectionLsit = CommonHelper.EnumToSelectList<DefGroupEnum>();
+
+                                            if (DefGroupSelectionLsit != null && DefGroupSelectionLsit.Any())
+                                            {
+                                                foreach (var item in DefGroupSelectionLsit)
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="@Model.status" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Def ID</label>
+                                <input type="text" class="form-control" asp-for="@Model.defId">
+                                <span asp-validation-for="@Model.defId" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Def Name</label>
+                                <input type="text" class="form-control" asp-for="@Model.defName">
+                                <span asp-validation-for="@Model.defName" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Def Value 1</label>
+                                <input type="text" class="form-control" asp-for="@Model.defValue1">
+                                <span asp-validation-for="@Model.defValue1" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label mt-4">Def Value 2</label>
+                                <input type="text" class="form-control" asp-for="@Model.defValue2">
+                                <span asp-validation-for="@Model.defValue2" class="text-danger"></span>
+                            </div>
+
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure?')">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+            
+        });
+
+    </script>
+
+}

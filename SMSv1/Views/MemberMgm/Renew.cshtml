@@ -1,0 +1,105 @@
+﻿@using SMSv1.Models;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Renew Member";
+    ViewData["PageID"] = "MemberNav";
+}
+@model Member;
+
+<div class="page-heading">
+    <h3>Member Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Renew Member</h4>
+                    <a class="btn btn-primary" asp-area="MemberMgm" asp-controller="MemberMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-controller="MemberMgm" asp-action="Renew">
+                    <input asp-for="@Model.RecordNo" type="hidden">
+                    <input asp-for="@Model.ConcurrentStamp" type="hidden">
+                    <input asp-for="@Model.GeneratedUUID" type="hidden">
+                    <input asp-for="@Model.StartDate" type="hidden">
+                    <input asp-for="@Model.Status" type="hidden">
+                    <input asp-for="@Model.CreatedBy" type="hidden">
+
+                    <table class="table table-hover ">
+                        <tbody>
+                            <tr>
+                                <td style="width:30%;">Code:</td>
+                                <td>
+                                    <input type="hidden" class="form-control" placeholder="Enter Member Code" asp-for="@Model.MemberCode">
+                                    <input type="text" class="form-control" placeholder="Enter Member Code" asp-for="@Model.MemberCode" disabled>
+                                    <span asp-validation-for="@Model.MemberCode" class="text-danger"></span>
+                            </tr>
+                            <tr>
+                                <td>Name:</td>
+                                <td>
+                                    <input type="text" class="form-control" placeholder="Enter Member Name" asp-for="@Model.Name">
+                                    <span asp-validation-for="@Model.Name" class="text-danger"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Contact:</td>
+                                <td>
+                                    <input type="text" class="form-control" placeholder="Enter Member Contact" asp-for="@Model.PhoneNumber">
+                                    <span asp-validation-for="@Model.PhoneNumber" class="text-danger"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>NRIC:</td>
+                                <td>
+                                    <input type="hidden" class="form-control" placeholder="Enter Member NRIC" asp-for="@Model.NRIC">
+                                    <input type="text" class="form-control" placeholder="Enter Member NRIC" asp-for="@Model.NRIC" disabled>
+                                    <span asp-validation-for="@Model.NRIC" class="text-danger"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Start Date:</td>
+                                <td>
+                                    <input class="form-control" type="text" value="@Model.StartDate" disabled>
+                                    <span asp-validation-for="@Model.StartDate" class="text-danger"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Expiry Date:</td>
+                                <td>
+                                    <input type="hidden" class="form-control" asp-for="@Model.ExpiryDate">
+                                    <input type="text" class="form-control" placeholder="Membership Expiry Date" value="@Model.ExpiryDate" disabled>
+                                    <span asp-validation-for="@Model.ExpiryDate" class="text-danger"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Renew Validity:</td>
+                                <td>
+                                    <input type="text" class="form-control" placeholder="Renew Validity (Months)" asp-for="@Model.ValidityPeriod" value="">
+                                    <span asp-validation-for="@Model.ValidityPeriod" class="text-danger"></span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Edit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+    </script>
+}

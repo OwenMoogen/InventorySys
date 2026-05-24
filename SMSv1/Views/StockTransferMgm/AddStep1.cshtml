@@ -1,0 +1,138 @@
+﻿@using SMSv1.Constant
+@using SMSv1.Models;
+@using SMSv1.ViewModels;
+@using Microsoft.AspNetCore.Identity;
+@using SMSv1.Areas.Identity.Data;
+
+@inject SignInManager<ApplicationUser> SgnInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Add Stock Transfer";
+    ViewData["PageID"] = "StockTransferNav";
+}
+@model StockTransferAddVM
+
+<div class="page-heading">
+    <h3>Stock Transfer Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Step 1: Staff and Branch Details</h4>
+                    <a class="btn btn-primary" asp-controller="StockTransferMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form id="stockTransferForm" method="post" action="/StockTransferMgm/AddStep2">
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">Staff Name</label>
+                        <div class="col-sm-10">
+                            <select asp-for="selectedStaffCode" class="form-control" id="staffCode">
+                                <option value="">Please Select...</option>
+                                @foreach (var staff in Model.staffList)
+                                {
+                                    <option value="@staff.Value">@staff.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">Current Branch</label>
+                        <div class="col-sm-10">
+                            <select asp-for="selectedCurrentBranch" class="form-control" id="currentBranch">
+                                <option value="">Please Select...</option>
+                                @foreach (var branch in Model.branchList)
+                                {
+                                    <option value="@branch.Value">@branch.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">New Branch</label>
+                        <div class="col-sm-10">
+                            <select asp-for="selectedNewBranch" class="form-control" id="newBranch">
+                                <option value="">Please Select...</option>
+                                @foreach (var branch in Model.branchList)
+                                {
+                                    <option value="@branch.Value">@branch.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">Transfer Date</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" placeholder="Pick Transfer Date" asp-for="@Model.transferDate">
+                            <span asp-validation-for="@Model.transferDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary nextStep">Next</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+            $("#transferDate").flatpickr({
+                dateFormat: "d-m-Y",
+                disableMobile: "true",
+                nextArrow: ">",
+                prevArrow: "<"
+            });
+
+            $(".nextStep").on("click", function () {
+                const staffCode = $("#staffCode").val();
+                const currentBranch = $("#currentBranch").val();
+                const newBranch = $("#newBranch").val();
+
+                if (!staffCode || !currentBranch || !newBranch) {
+                    console.log("mana alert?"); 
+                    alert("Please select values for all fields.");
+                    return;
+                }
+                
+                console.log("lalala");
+                $("#stockTransferForm").submit();
+            });
+
+            function updateBranchDropdowns() {
+                const selectedCurrentBranch = $("#currentBranch").val();
+                const selectedNewBranch = $("#newBranch").val();
+
+                $("#currentBranch option, #newBranch option").show();
+
+                if (selectedCurrentBranch) {
+                    $("#newBranch option[value='" + selectedCurrentBranch + "']").hide();
+                }
+
+                if (selectedNewBranch) {
+                    $("#currentBranch option[value='" + selectedNewBranch + "']").hide();
+                }
+            }
+
+            $("#currentBranch, #newBranch").on("change", function () {
+                updateBranchDropdowns();
+            });
+
+            updateBranchDropdowns();
+        });
+
+    </script>
+
+}

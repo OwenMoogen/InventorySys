@@ -1,0 +1,337 @@
+﻿@model SMSv1.ViewModels.TransactionMasterL;
+
+@{
+    ViewData["Title"] = "Booking";
+    ViewData["PageID"] = "BookingNav";
+}
+
+@section HeaderScripts{
+    <style>
+        .nav-link {
+            font-size: 1.25rem; /* Increase font size */
+            padding: 1rem 1.5rem; /* Increase clickable area */
+        }
+
+        .nav-link .badge {
+            font-size: 1rem; /* Increase badge font size */
+            padding: 0.5em 1em; /* Increase badge padding */
+        }
+    </style>
+}
+
+<div class="page-heading">
+    <h3>Booking</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="" asp-controller="BookingMgm" asp-action="Add">Add</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="AllBooking-tab" data-bs-toggle="tab" href="#AllBooking" role="tab" aria-controls="AllBooking" aria-selected="false"><span class="badge bg-secondary">All</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link"id="InprogressBooking-tab" data-bs-toggle="tab" href="#InprogressBooking" role="tab" aria-controls="InprogressBooking" aria-selected="false"><span class="badge bg-info">In Progress Booking</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="DueBooking-tab" data-bs-toggle="tab" href="#DueBooking" role="tab" aria-controls="DueBooking" aria-selected="false"><span class="badge bg-warning">Due Booking</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="CompleteBooking-tab" data-bs-toggle="tab" href="#CompleteBooking" role="tab" aria-controls="CompleteBooking" aria-selected="true"><span class="badge bg-success">Completed Booking</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="ExpiredBooking-tab" data-bs-toggle="tab" href="#ExpiredBooking" role="tab" aria-controls="ExpiredBooking" aria-selected="false" tabindex="-1"><span class="badge bg-danger">Expired/Void Booking</span></a>
+                    </li>
+                </ul>
+                <br />
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade active show" id="AllBooking" role="tabpanel" aria-labelledby="AllBooking-tab">
+                        <div class="row">
+                            <table id="TBLAllBookingList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Code</th>
+                                        <th>Bill Date</th>
+                                        <th>Staff</th>
+                                        <th>Terms Info</th>
+                                        <th>Paid</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.TransactionMasterList != null && Model.TransactionMasterList.Count() > 0)
+                                    {
+                                        foreach (var item in Model.TransactionMasterList)
+                                        {
+                                            int ViewMode = 0; 
+                                            string badge = "";
+                                            string status = "";
+
+                                            if (Model?.OnGoingBooking?.Any(i => i.BillCode == item.BillCode) ?? false)
+                                                ViewMode = 1;
+                                            else if (Model?.DueBooking?.Any(i => i.BillCode == item.BillCode) ?? false)
+                                                ViewMode = 2;
+                                            else if (Model?.CompletedBooking?.Any(i => i.BillCode == item.BillCode) ?? false)
+                                                ViewMode = 3;
+                                            else if (Model?.VoidBooking?.Any(i => i.BillCode == item.BillCode) ?? false)
+                                                ViewMode = 4;
+
+                                            switch (ViewMode)
+                                            {
+                                                case 1:
+                                                    badge = "bg-info";
+                                                    status = "In Progress";
+                                                    break;
+                                                case 2:
+                                                    badge = "bg-warning";
+                                                    status = "Due";
+                                                    break;
+                                                case 3:
+                                                    badge = "bg-success";
+                                                    status = "Completed";
+                                                    break;
+                                                case 4:
+                                                    badge = "bg-danger";
+                                                    status = "Void";
+                                                    break;
+                                                default:
+                                                    badge = "bg-secondary";
+                                                    status = item.Status.ToString();
+                                                    break;
+                                            }
+
+                                            <tr>
+                                                <td>@item.BillCode</td>
+                                                <td>@item.TransactionDate</td>
+                                                <td>@item.StaffName</td>
+                                                <td>@item.TotalPaymentMadeCount / @item.InstallmentTerm</td>
+                                                <td>$@item.TotalPaymentMade</td>
+                                                <td>$@item.TransactionAmount</td>
+                                                <td><span class="badge @badge">@status</span></td>
+                                                <td>@item.Remarks</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="BookingMgm" asp-action="ViewBooking" asp-route-TransactionUUID="@item.GeneratedUUID"><i class="bi bi-eye"></i></a>
+                                                </td>   
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="InprogressBooking" role="tabpanel" aria-labelledby="InprogressBooking-tab">
+                        <div class="row">
+                            <table id="TBLInprogressBookingList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Code</th>
+                                        <th>Bill Date</th>
+                                        <th>Staff 1</th>
+                                        <th>Terms</th>
+                                        <th>Paid</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.OnGoingBooking != null && Model.OnGoingBooking.Count() > 0)
+                                    {
+                                        foreach (var item in Model.OnGoingBooking)
+                                        {
+                                            <tr>
+                                                <td>@item.BillCode</td>
+                                                <td>@item.TransactionDate</td>
+                                                <td>@item.StaffName</td>
+                                                <td>@item.TotalPaymentMadeCount / @item.InstallmentTerm</td>
+                                                <td>$@item.TotalPaymentMade</td>
+                                                <td>$@item.TransactionAmount</td>
+                                                <td><span class="badge bg-info">In Progress</span></td>
+                                                <td>@item.Remarks</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="BookingMgm" asp-action="ViewBooking" asp-route-TransactionUUID="@item.GeneratedUUID"><i class="bi bi-eye"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="DueBooking" role="tabpanel" aria-labelledby="DueBooking-tab">
+                        <div class="row">
+                            <table id="TBLDueBookingList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Code</th>
+                                        <th>Bill Date</th>
+                                        <th>Staff 1</th>
+                                        <th>Terms</th>
+                                        <th>Paid</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.DueBooking != null && Model.DueBooking.Count() > 0)
+                                    {
+                                        foreach (var item in Model.DueBooking)
+                                        {
+                                            <tr>
+                                                <td>@item.BillCode</td>
+                                                <td>@item.TransactionDate</td>
+                                                <td>@item.StaffName</td>
+                                                <td>@item.TotalPaymentMadeCount / @item.InstallmentTerm</td>
+                                                <td>$@item.TotalPaymentMade</td>
+                                                <td>$@item.TransactionAmount</td>
+                                                <td><span class="badge bg-warning">Due</span></td>
+                                                <td>@item.Remarks</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="BookingMgm" asp-action="ViewBooking" asp-route-TransactionUUID="@item.GeneratedUUID"><i class="bi bi-eye"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="CompleteBooking" role="tabpanel" aria-labelledby="CompleteBooking-tab">
+                        <div class="row">
+                            <table id="TBLCompleteBookingList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Code</th>
+                                        <th>Bill Date</th>
+                                        <th>Staff 1</th>
+                                        <th>Terms</th>
+                                        <th>Paid</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.CompletedBooking != null && Model.CompletedBooking.Count() > 0)
+                                    {
+                                        foreach (var item in Model.CompletedBooking)
+                                        {
+                                            <tr>
+                                                <td>@item.BillCode</td>
+                                                <td>@item.TransactionDate</td>
+                                                <td>@item.StaffName</td>
+                                                <td>@item.TotalPaymentMadeCount / @item.InstallmentTerm</td>
+                                                <td>$@item.TotalPaymentMade</td>
+                                                <td>$@item.TransactionAmount</td>
+                                                <td><span class="badge bg-success">Completed</span></td>
+                                                <td>@item.Remarks</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="BookingMgm" asp-action="ViewBooking" asp-route-TransactionUUID="@item.GeneratedUUID"><i class="bi bi-eye"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="ExpiredBooking" role="tabpanel" aria-labelledby="ExpiredBooking-tab">
+                        <div class="row">
+                            <table id="TBLExpiredBookingList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Code</th>
+                                        <th>Bill Date</th>
+                                        <th>Staff 1</th>
+                                        <th>Terms</th>
+                                        <th>Paid</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                        <th width="15%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.VoidBooking != null && Model.VoidBooking.Count() > 0)
+                                    {
+                                        foreach (var item in Model.VoidBooking)
+                                        {
+                                            <tr>
+                                                <td>@item.BillCode</td>
+                                                <td>@item.TransactionDate</td>
+                                                <td>@item.StaffName</td>
+                                                <td>@item.TotalPaymentMadeCount / @item.InstallmentTerm</td>
+                                                <td>$@item.TotalPaymentMade</td>
+                                                <td>$@item.TransactionAmount</td>
+                                                <td><span class="badge bg-danger">@(item.Status != SMSv1.Enums.TransactionStatus.Void ? "Expired" : "Void")</td>
+                                                <td>@item.Remarks</td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="BookingMgm" asp-action="ViewBooking" asp-route-TransactionUUID="@item.GeneratedUUID"><i class="bi bi-eye"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        function tableGenerator(tblName) {
+
+            return new DataTable(tblName,
+                {
+                    autowidth: false,
+                    columns: [{ width: '10%' }, null, null, null, null, null, null, null, { width: '15%' }],
+                    fixedColumns: true,
+                    order: [],
+                    responsive: true
+                    //dom: 'lrt'
+                });
+        }
+
+        $(document).ready(function () {
+            var tablex = tableGenerator('#TBLAllBookingList');
+            var table1 = tableGenerator('#TBLCompleteBookingList');
+            var table2 = tableGenerator('#TBLInprogressBookingList');
+            var table3 = tableGenerator('#TBLDueBookingList');
+            var table4 = tableGenerator('#TBLExpiredBookingList');
+
+        });
+
+    </script>
+
+}

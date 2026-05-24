@@ -1,0 +1,3 @@
+[Hotfix] - View StockTransfer overload due to API spam
+
+Move Controller methods to Service level

@@ -1,0 +1,311 @@
+﻿@model SMSv1.ViewModels.CampaignL;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Campaign";
+    ViewData["PageID"] = "CampaignNav";
+}
+
+<div class="page-heading">
+    <h3>Campaign Management</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="col-12">
+            <div class="row">
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-body px-4 py-4-5 TaskBodyCard">
+                            <div class="row">
+                                <div class="col-md-2 col-lg-12 col-xl-12 col-xxl-3 d-flex justify-content-start ">
+                                    <div class="stats-icon purple mb-2">
+                                        <i class="iconly-boldShow"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-10 col-lg-12 col-xl-12 col-xxl-9">
+                                    <h6 class="text-muted font-semibold">@Model.DefaultCampaign.CampaignName</h6>
+                                    <h6 class="font-extrabold mb-0">@Model.DefaultCampaign.CampaignRateDescription</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-body px-4 py-4-5 TaskBodyCard">
+                            <div class="row">
+                                <div class="col-md-2 col-lg-12 col-xl-12 col-xxl-3 d-flex justify-content-start ">
+                                    <div class="stats-icon red mb-2">
+                                        <i class="iconly-boldBookmark"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-10 col-lg-12 col-xl-12 col-xxl-9">
+                                    <h6 class="text-muted font-semibold">@Model.ActiveCampaign.CampaignName</h6>
+                                    <h6 class="font-extrabold mb-0">@Model.ActiveCampaign.CampaignRateDescription</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="row">
+        <div class="card">
+            @if (TempData.Peek("Message") is string Message && TempData.Peek("AlertType") is string AlertType)
+            {
+                <div class="alert @AlertType alert-dismissible show fade mt-3">
+                    @Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            <div class="card-header">
+                <div class="flex-box-2">
+                    <a class="btn btn-primary" asp-area="" asp-controller="CampaignMgm" asp-action="Add">Add</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="ActiveCampaign-tab" data-bs-toggle="tab" href="#ActiveCampaign" role="tab" aria-controls="ActiveCampaign" aria-selected="true"><span class="badge bg-success">Active Campaign</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="UpcomingCampaign-tab" data-bs-toggle="tab" href="#UpcomingCampaign" role="tab" aria-controls="UpcomingCampaign" aria-selected="true"><span class="badge bg-info">Upcoming Campaign</span></a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="ExpiredCampaign-tab" data-bs-toggle="tab" href="#ExpiredCampaign" role="tab" aria-controls="ExpiredCampaign" aria-selected="false" tabindex="-1"><span class="badge bg-danger">Expired Campaign</span></a>
+                    </li>
+                </ul>
+                <br />
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade active show" id="ActiveCampaign" role="tabpanel" aria-labelledby="ActiveCampaign-tab">
+                        <div class="row">
+                            <table id="TBLCampaignList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Date Start</th>
+                                        <th>BND Rate</th>
+                                        <th>MTGPoints Rate</th>
+                                        <th>Date Expired</th>
+                                        <th>Status</th>
+                                        <th width="10%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.ActiveCampaigns != null && Model.ActiveCampaigns.Any() && Model.ActiveCampaigns.Count() > 0)
+                                    {
+                                        foreach (var campaign in Model.ActiveCampaigns)
+                                        {
+                                            string CampaignName = campaign.CampaignName;
+                                            string CampaignCode = campaign.CampaignID;
+                                            string StartDate = campaign.CampaignStartDate;
+                                            string BNDAmount = "BND " + campaign.Amount.ToString();
+                                            string Rate = "MTGPoints " + campaign.MTPoint.ToString();
+                                            string ExpiryDate = campaign.CampaignEndDate;
+                                            string CampaignStatus = "";
+                                            string CampaignStatusBadge = "";
+
+                                            if (campaign.IsDefault && Model.ActiveCampaigns.Count() > 1)
+                                            {
+                                                CampaignStatus = "Overwritten";
+                                                CampaignStatusBadge = "bg-warning";
+                                            }
+                                            else
+                                            {
+                                                switch (campaign.Status)
+                                                {
+                                                    case 1: CampaignStatus = "Active"; CampaignStatusBadge = "bg-success";  break;
+                                                    default: CampaignStatus = "Inactive"; CampaignStatusBadge = "bg-danger"; break;
+
+                                                }
+                                            }
+
+                                            <tr>
+                                                <td>@CampaignName</td>
+                                                <td>@CampaignCode</td>
+                                                <td>@StartDate</td>
+                                                <td>@BNDAmount</td>
+                                                <td>@Rate</td>
+                                                <td>@ExpiryDate</td>
+                                                <td><span class="badge @CampaignStatusBadge">@CampaignStatus</span></td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="CampaignMgm" asp-action="Edit" asp-route-id="@campaign.GeneratedUUID"><i class="bi bi-pencil"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="UpcomingCampaign" role="tabpanel" aria-labelledby="UpcomingCampaign-tab">
+                        <div class="row">
+                            <table id="TBLUpcomingCampaignList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Date Start</th>
+                                        <th>BND Rate</th>
+                                        <th>MTGPoints Rate</th>
+                                        <th>Date Expired</th>
+                                        <th>Status</th>
+                                        <th width="10%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.UpcomingCampaigns != null && Model.UpcomingCampaigns.Any() && Model.UpcomingCampaigns.Count() > 0)
+                                    {
+                                        foreach (var campaign in Model.UpcomingCampaigns)
+                                        {
+                                            string CampaignName = campaign.CampaignName;
+                                            string CampaignCode = campaign.CampaignID;
+                                            string StartDate = campaign.CampaignStartDate;
+                                            string BNDAmount = "BND " + campaign.Amount.ToString();
+                                            string Rate = "MTGPoints " + campaign.MTPoint.ToString();
+                                            string ExpiryDate = campaign.CampaignEndDate;
+                                            string CampaignStatus = "Upcoming";
+
+                                            <tr>
+                                                <td>@CampaignName</td>
+                                                <td>@CampaignCode</td>
+                                                <td>@StartDate</td>
+                                                <td>@BNDAmount</td>
+                                                <td>@Rate</td>
+                                                <td>@ExpiryDate</td>
+                                                <td><span class="badge bg-info">@CampaignStatus</span></td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="CampaignMgm" asp-action="Edit" asp-route-id="@campaign.GeneratedUUID"><i class="bi bi-pencil"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="ExpiredCampaign" role="tabpanel" aria-labelledby="ExpiredCampaign-tab">
+                        <div class="row">
+                            <table id="TBLExpiredCampaignList" class="table table-hover" style="width:100%;">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Date Start</th>
+                                        <th>BND Rate</th>
+                                        <th>MTGPoints Rate</th>
+                                        <th>Date Expired</th>
+                                        <th>Status</th>
+                                        <th width="10%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.ExpiredCampaigns != null && Model.ExpiredCampaigns.Any() && Model.ExpiredCampaigns.Count() > 0)
+                                    {
+                                        foreach (var campaign in Model.ExpiredCampaigns)
+                                        {
+                                            string CampaignName = campaign.CampaignName;
+                                            string CampaignCode = campaign.CampaignID;
+                                            string StartDate = campaign.CampaignStartDate;
+                                            string BNDAmount = "BND " + campaign.Amount.ToString();
+                                            string Rate = "MTGPoints " + campaign.MTPoint.ToString();
+                                            string ExpiryDate = campaign.CampaignEndDate;
+                                            string CampaignStatus = "Expired";
+
+                                            <tr>
+                                                <td>@CampaignName</td>
+                                                <td>@CampaignCode</td>
+                                                <td>@StartDate</td>
+                                                <td>@BNDAmount</td>
+                                                <td>@Rate</td>
+                                                <td>@ExpiryDate</td>
+                                                <td><span class="badge bg-danger">@CampaignStatus</span></td>
+                                                <td>
+                                                    <a class="btn btn-primary" asp-controller="CampaignMgm" asp-action="Edit" asp-route-id="@campaign.GeneratedUUID"><i class="bi bi-pencil"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            var table = $('#TBLCampaignList').DataTable(
+                {
+                    autowidth: false,
+                    columns: [{ width: '20%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table.searchBuilder.container().prependTo(table.table().container());
+
+            var table2 = $('#TBLUpcomingCampaignList').DataTable(
+                {
+                    autoWidth: false,
+                    columns: [{ width: '20%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table2.searchBuilder.container().prependTo(table2.table().container());
+
+            var table3 = $('#TBLExpiredCampaignList').DataTable(
+                {
+                    autoWidth: false,
+                    columns: [{ width: '20%' }, null, null, null, null, null, null, { width: '10%' }],
+                    order: [],
+                    responsive: true,
+                    searchBuilder: true,
+                    language: {
+                        searchBuilder: {
+                            title: 'Advance Filter'
+                        }
+                    }
+                    //dom: 'lrt'
+                }
+            );
+            table3.searchBuilder.container().prependTo(table3.table().container());
+        });
+
+
+
+    </script>
+
+}

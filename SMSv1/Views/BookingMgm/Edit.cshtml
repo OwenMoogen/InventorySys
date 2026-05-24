@@ -1,0 +1,295 @@
+﻿@model SMSv1.Models.AddTransaction;
+
+@{
+    ViewData["Title"] = "Edit Booking";
+    ViewData["PageID"] = "BookingNav";
+}
+
+<div class="page-heading">
+    <h3>Booking</h3>
+    <hr />
+</div>
+<div class="page-content">
+    <section class="row">
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-box">
+                    <h4>Edit Booking</h4>
+                    <a class="btn btn-primary" asp-controller="BookingMgm" asp-action="Index">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="form form-vertical" method="post" asp-controller="BookingMgm" asp-action="PostEdit">
+                    <input asp-for="@Model.StaffCode" type="hidden" class="form-control" />
+                    <input asp-for="@Model.Staff2Code" type="hidden" class="form-control" />
+                    <input asp-for="@Model.IsMember" type="hidden" class="form-control" />
+                    <input asp-for="@Model.BillCode" type="hidden" class="form-control" />
+                    <input asp-for="@Model.BillDate" type="hidden" class="form-control" />
+                    <input asp-for="@Model.MemberCode" type="hidden" class="form-control" />
+                    <input asp-for="@Model.BookingStockList" type="hidden" class="form-control" />
+                    <input asp-for="@Model.TotalAmount" type="hidden" class="form-control" />
+                    <input asp-for="@Model.CreatedBy" type="hidden" class="form-control" />
+                    <input asp-for="@Model.CreatedDate" type="hidden" class="form-control" />
+                    <input asp-for="@Model.ConcurrentStamp" type="hidden" class="form-control" />
+                    <input asp-for="@Model.GeneratedUUID" type="hidden" class="form-control" />
+
+                    <div class="form-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label asp-for="@Model.StaffCode" class="form-label mt-4"></label> @* [TODO:] Use Ajax to check is staff code valid *@
+                                    <input asp-for="@Model.StaffCode" class="form-control" aria-required="true" placeholder="Enter Staff Code" disabled>
+                                    <span asp-validation-for="@Model.StaffCode" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="@Model.Staff2Code" class="form-label mt-4">Staff Code 2</label> @* [TODO:] Use Ajax to check is staff code valid *@
+                                    <input asp-for="@Model.Staff2Code" class="form-control" aria-required="true" placeholder="Enter Staff Code" disabled>
+                                    <span asp-validation-for="@Model.Staff2Code" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label mt-4">Is Member</label>
+                                    @{
+                                        var isMember = string.IsNullOrEmpty(Model.MemberCode) ? "No" : "Yes";
+                                    }
+                                    <input class="form-control" aria-required="true" value="@isMember" disabled>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label asp-for="@Model.BillCode" class="form-label mt-4">Booking Code</label>
+                                    <input asp-for="@Model.BillCode" class="form-control" aria-required="true" placeholder="Enter Booking Code" disabled>
+                                    <span asp-validation-for="@Model.BillCode" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="@Model.BillDate" class="form-label mt-4">Booking Date</label>
+                                    <input asp-for="@Model.BillDate" class="form-control" type="text" autocomplete="off" disabled>
+                                    <span asp-validation-for="@Model.BillDate" class="text-danger"></span>
+                                </div>
+                                <div class="form-group" id="MemberDiv">
+                                    <label asp-for="@Model.MemberCode" class="form-label mt-4">Member</label> @* [TODO:] Use Ajax to check is Member code valid *@
+                                    <input asp-for="@Model.MemberCode" class="form-control" aria-required="true" placeholder="Enter Member Code" disabled>
+                                    <span asp-validation-for="@Model.MemberCode" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+
+                                <div class="flex-box">
+                                    <label asp-for="@Model.BookingStockList" class="form-label mt-4"></label>
+                                    <a class="btn btn-primary form-label mt-4" onclick="AddStockItem()" id="AddStockItem">Add Stock Item</a>
+                                </div>
+                                <table id="TBLStockItem" class="table table-hover" style="width:100%;">
+                                    <thead>
+                                        <tr class="table-primary">
+                                            <th width="35%">Code</th>
+                                            <th>Amount</th>
+                                            <th width="10%" style="align-items:end;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                                <span asp-validation-for="@Model.BookingStockList" class="text-danger"></span>
+                                <br />
+                                <hr />
+                                <table class="table table-hover" style="width:100%;">
+                                    <thead>
+                                        <tr>
+                                            <td width="35%">Total Amount</td>
+                                            <td colspan="2" id="TRTotalAmount">$0</td>
+                                        </tr>
+                                        <tr>
+                                            <td width="35%">Remarks</td>
+                                            <td colspan="2">
+                                                <input asp-for="@Model.Remarks" type="textarea" class="form-control" placeholder="Input Remarks (If Any)" />
+                                            </td>
+                                        </tr>
+                                    </thead>
+                                </table>
+
+                            </div>
+                            <br />
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+
+<div class="modal fade text-left w-100" id="AddStockItemModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="myModalLabel16" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel16">Add Stock Item</h4>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="form-group">
+                        <label class="form-label mt-4">Stock Code</label>
+                        <select class="form-control" id="StockSelectionAdd" name="StockSelectionAdd" asp-items="@Model.StockSelectionList" data-live-search="true" required>
+                            <option value="">Please select...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label mt-4">Amount</label>
+                        <input class="form-control" aria-required="true" placeholder="Enter Amount" id="StockAmountAdd">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" onclick="AddNewStock()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        $.validator.setDefaults({
+            ignore: [],
+            // other default options
+        });
+
+        var lastEditStockCode = "";
+        var x = "@Model.BookingStockList";
+        var selectedStockList = JSON.parse(x.replace(/&quot;/g, '"'));
+
+        $(document).ready(function () {
+
+            $("#TBLStockItem").on("click", "#DeleteButton", function (e) {
+                console.log(e);
+                $(this).closest("tr").remove();
+                $('#TRTotalAmount').html("$0");
+            });
+
+            $("#StaffCode").change(function () {
+                $('#Staff2Code').removeData('previousValue');
+                $('#Staff2Code').blur();
+            });
+
+            $("#Staff2Code").change(function () {
+                $('#StaffCode').removeData('previousValue');
+                $('#StaffCode').blur();
+            });
+
+            for (var i = 0; i < selectedStockList.length; i++) {
+                TableAppendNewStock(selectedStockList[i].StockCode, selectedStockList[i].StockAmount);
+            }
+
+            RecalculateStockTotalAmount();
+        });
+
+        function AddStockItem() {
+            $("#AddStockItemModal").modal('show');
+        };
+
+
+        function AddNewStock() {
+
+            let selectedStock = $('#StockSelectionAdd').val();
+            let selectedStockAmount = $('#StockAmountAdd').val();
+
+            // Remove from selection
+            RemoveStockSelect(selectedStock);
+
+            // Add selected stock and amount to table
+            TableAppendNewStock(selectedStock, selectedStockAmount);
+
+            // Add selected stock to list
+            let stock = {};
+            stock.StockCode = selectedStock;
+            stock.StockAmount = selectedStockAmount;
+            selectedStockList.push(stock);
+            // $('#BookingStockList').val(selectedStockList.toString());
+            $('#BookingStockList').val(JSON.stringify(selectedStockList));
+
+            // Reset Modal
+            $('#StockSelectionAdd').val("");
+            $('#StockAmountAdd').val("");
+
+            // Recalculate Stock Total Amount
+            RecalculateStockTotalAmount();
+
+            // Close Modal
+            $("#AddStockItemModal").modal('hide');
+        }
+
+
+
+        function DeleteStock(stockCode) {
+            console.log(stockCode);
+
+            // Delete from List
+            selectedStockList.splice(selectedStockList.findIndex(item => item.StockCode === stockCode), 1);
+            // $('#BookingStockList').val(selectedStockList.toString());
+            $('#BookingStockList').val(JSON.stringify(selectedStockList));
+
+            // Add Stock back to Selection List
+            AddStockSelect(stockCode);
+
+            // Remove TR Rows
+            $('#tr' + stockCode).remove();
+
+            // Recalculate Total Amount
+            RecalculateStockTotalAmount();
+        }
+
+        function AddStockSelect(stockCode) {
+            // Add Stock back to Selection List
+            $('#StockSelectionAdd').append(new Option(stockCode, stockCode));
+
+            // Re-add stockcode back to select
+            let dorpdown = $('#StockSelectionAdd');
+            $("#StockSelectionAdd option[value='']").remove();
+
+            dorpdown.html(dorpdown.find('option').sort(function (option1, option2) {
+                return $(option1).text() < $(option2).text() ? -1 : 1;
+            }));
+
+            dorpdown.prepend("<option value='' selected='selected'>Please select...</option>");
+        }
+
+        function RemoveStockSelect(stockCode) {
+            $("#StockSelectionAdd option[value='" + stockCode + "']").remove();
+
+            $("#StockSelectionEdit option[value='" + stockCode + "']").remove();
+        }
+
+        function RecalculateStockTotalAmount() {
+            let totAmount = 0;
+            for (let i = 0; i < selectedStockList.length; i++) {
+                totAmount = parseInt(totAmount) + parseInt(selectedStockList[i].StockAmount);
+            }
+            $('#TRTotalAmount').html("$" + totAmount);
+            $('#TotalAmount').val(totAmount);
+        }
+
+        function TableAppendNewStock(selectedStock, selectedStockAmount) {
+            // Add selected stock and amount to table
+            $('#TBLStockItem tbody').append('<tr id=' + "'tr" + selectedStock + "'" + '><td>' + selectedStock + '</td><td>$' + selectedStockAmount + '</td>' +
+                '<td>' +
+                '<a class="btn btn-primary" onclick="DeleteStock(' + "'" + selectedStock + "'" + ')" id="DeleteStock"><i class="bi bi-trash"></i></a >' +
+                '</td>' +
+                '</tr>');
+        }
+
+        function ValidateStaffCode(StaffCodeID) {
+            if (StaffCodeID == 1) {
+                $('#StaffCode2').valid();
+            }
+            else {
+                $('#StaffCode').valid();
+            }
+        }
+
+    </script>
+
+}
